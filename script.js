@@ -19,17 +19,21 @@ const steps = [
 
 function toggleChat() {
     const chatbot = document.getElementById('chatbot');
-    chatbot.classList.toggle('active');
+    if (chatbot.style.display === 'none' || chatbot.style.display === '') {
+        chatbot.style.display = 'flex';
+    } else {
+        chatbot.style.display = 'none';
+    }
 }
 
 function openChat() {
     const chatbot = document.getElementById('chatbot');
-    chatbot.classList.add('active');
+    chatbot.style.display = 'flex';
 }
 
 function closeChat() {
     const chatbot = document.getElementById('chatbot');
-    chatbot.classList.remove('active');
+    chatbot.style.display = 'none';
 }
 
 function handleKeyPress(event) {
