@@ -669,14 +669,6 @@ body {
     min-height: 100vh;
 }
 
-.contacts-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 40px;
-    margin-bottom: 60px;
-    padding: 0 20px;
-}
-
 .contact-info-card,
 .contact-form-card {
     background: rgba(20, 20, 20, 0.9);
@@ -684,6 +676,10 @@ body {
     padding: 30px;
     border: 1px solid #333;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    margin-bottom: 40px;
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .contact-info-card h3,
@@ -777,6 +773,9 @@ body {
     border: 1px solid #333;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     margin: 0 20px;
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .map-container h3 {
@@ -1004,11 +1003,6 @@ body {
         padding: 100px 0 60px;
     }
     
-    .contacts-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 25px;
-    }
-    
     .menu-accordion {
         padding: 0 10px;
     }
@@ -1045,6 +1039,7 @@ body {
     .contact-info-card,
     .contact-form-card {
         padding: 25px;
+        margin-bottom: 30px;
     }
     
     .contact-info-card h3,
