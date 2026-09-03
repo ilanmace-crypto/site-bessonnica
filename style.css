@@ -821,6 +821,10 @@ body {
     border: 1px solid #333;
 }
 
+.chatbot-container.active {
+    display: flex;
+}
+
 .chatbot-header {
     background: linear-gradient(135deg, #ff3333, #cc0000);
     padding: 15px;

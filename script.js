@@ -19,17 +19,17 @@ const steps = [
 
 function toggleChat() {
     const chatbot = document.getElementById('chatbot');
-    chatbot.style.display = chatbot.style.display === 'flex' ? 'none' : 'flex';
+    chatbot.classList.toggle('active');
 }
 
 function openChat() {
     const chatbot = document.getElementById('chatbot');
-    chatbot.style.display = 'flex';
+    chatbot.classList.add('active');
 }
 
 function closeChat() {
     const chatbot = document.getElementById('chatbot');
-    chatbot.style.display = 'none';
+    chatbot.classList.remove('active');
 }
 
 function handleKeyPress(event) {
