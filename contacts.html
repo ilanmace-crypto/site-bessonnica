@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Контакты - BESSONNICA BAR</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1><a href="index.html">BESSONNICA BAR</a></h1>
+                </div>
+                
+                <nav class="nav">
+                    <ul class="nav-list">
+                        <li><a href="index.html">ГЛАВНАЯ</a></li>
+                        <li><a href="menu.html">МЕНЮ</a></li>
+                        <li><a href="drinks.html">НАПИТКИ</a></li>
+                        <li><a href="promotions.html">АКЦИИ</a></li>
+                        <li><a href="contacts.html" class="active">КОНТАКТЫ</a></li>
+                    </ul>
+                </nav>
+                
+                <div class="header-info">
+                    <button class="book-btn" onclick="openChat()">ЗАБРОНИРОВАТЬ</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <section class="contacts-section">
+            <div class="container">
+                <h2 class="section-title">КОНТАКТЫ</h2>
+                
+                <div class="contacts-grid">
+                    <!-- Контактная информация -->
+                    <div class="contact-info-card">
+                        <h3>Как нас найти</h3>
+                        <div class="contact-details">
+                            <div class="contact-item">
+                                <h4>📍 Адрес</h4>
+                                <p>Ошмяны, ул. Строителей, 36</p>
+                            </div>
+                            <div class="contact-item">
+                                <h4>📞 Телефон</h4>
+                                <p>+375 29 398-00-98</p>
+                            </div>
+                            <div class="contact-item">
+                                <h4>📧 Email</h4>
+                                <p>info@bessonnicabar.com</p>
+                            </div>
+                            <div class="contact-item">
+                                <h4>🕐 Время работы</h4>
+                                <p>Пн-Вт: выходной</p>
+                                <p>Ср-Чт: 12:00 - 00:00</p>
+                                <p>Пт: 12:00 - 04:00</p>
+                                <p>Сб: 15:00 - 04:00</p>
+                                <p>Вс: 15:00 - 12:00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Форма обратной связи -->
+                    <div class="contact-form-card">
+                        <h3>Напишите нам</h3>
+                        <form class="contact-form">
+                            <div class="form-group">
+                                <label for="name">Ваше имя</label>
+                                <input type="text" id="name" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input type="email" id="email" name="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="message">Сообщение</label>
+                                <textarea id="message" name="message" rows="5" required></textarea>
+                            </div>
+                            <button type="submit" class="submit-btn">Отправить</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Карта (заглушка) -->
+                <div class="map-container">
+                    <h3>Мы на карте</h3>
+                    <div class="map-placeholder">
+                        <p>Здесь будет интерактивная карта</p>
+                        <p>Ошмяны, ул. Строителей, 36</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Чат-бот для бронирования -->
+    <div class="chatbot-container" id="chatbot">
+        <div class="chatbot-header">
+            <h3>Бронирование столика</h3>
+            <button class="close-btn" onclick="closeChat()">×</button>
+        </div>
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="message bot-message">
+                <p>Здравствуйте! Добро пожаловать в BESSONNICA BAR. Для бронирования столика, пожалуйста, укажите:</p>
+                <p>1. Ваше имя</p>
+                <p>2. Количество гостей</p>
+                <p>3. Дату и время</p>
+                <p>4. Телефон для связи</p>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="userInput" placeholder="Введите ваше сообщение..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Отправить</button>
+        </div>
+    </div>
+
+    <!-- Кнопка чат-бота -->
+    <button class="chatbot-toggle" id="chatToggle" onclick="toggleChat()">💬</button>
+
+    <script src="script.js"></script>
+</body>
+</html>

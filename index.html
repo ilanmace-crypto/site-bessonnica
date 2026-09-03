@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BESSONNICA BAR - Место, где ночь начинается</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1><a href="index.html">BESSONNICA BAR</a></h1>
+                </div>
+                
+                <nav class="nav">
+                    <ul class="nav-list">
+                        <li><a href="index.html" class="active">ГЛАВНАЯ</a></li>
+                        <li><a href="menu.html">МЕНЮ</a></li>
+                        <li><a href="drinks.html">НАПИТКИ</a></li>
+                        <li><a href="promotions.html">АКЦИИ</a></li>
+                        <li><a href="contacts.html">КОНТАКТЫ</a></li>
+                    </ul>
+                </nav>
+                
+                <div class="header-info">
+                    <button class="book-btn" onclick="openChat()">ЗАБРОНИРОВАТЬ</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="hero">
+            <div class="hero-content">
+                <div class="brand-name">
+                    <span class="bracket bracket-left">[</span>
+                    <h2>BESSONNICA</h2>
+                    <span class="bracket bracket-right">]</span>
+                </div>
+                <p class="tagline">Bar</p>
+                <p class="motto">МЕСТО, ГДЕ НОЧЬ НАЧИНАЕТСЯ</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Чат-бот для бронирования -->
+    <div class="chatbot-container" id="chatbot">
+        <div class="chatbot-header">
+            <h3>Бронирование столика</h3>
+            <button class="close-btn" onclick="closeChat()">×</button>
+        </div>
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="message bot-message">
+                <p>Здравствуйте! Добро пожаловать в BESSONNICA BAR. Для бронирования столика, пожалуйста, укажите:</p>
+                <p>1. Ваше имя</p>
+                <p>2. Количество гостей</p>
+                <p>3. Дату и время</p>
+                <p>4. Телефон для связи</p>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="userInput" placeholder="Введите ваше сообщение..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Отправить</button>
+        </div>
+    </div>
+
+    <!-- Кнопка чат-бота -->
+    <button class="chatbot-toggle" id="chatToggle" onclick="toggleChat()">💬</button>
+
+    <script src="script.js"></script>
+</body>
+</html>

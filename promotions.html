@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Акции - BESSONNICA BAR</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1><a href="index.html">BESSONNICA BAR</a></h1>
+                </div>
+                
+                <nav class="nav">
+                    <ul class="nav-list">
+                        <li><a href="index.html">ГЛАВНАЯ</a></li>
+                        <li><a href="menu.html">МЕНЮ</a></li>
+                        <li><a href="drinks.html">НАПИТКИ</a></li>
+                        <li><a href="promotions.html" class="active">АКЦИИ</a></li>
+                        <li><a href="contacts.html">КОНТАКТЫ</a></li>
+                    </ul>
+                </nav>
+                
+                <div class="header-info">
+                    <button class="book-btn" onclick="openChat()">ЗАБРОНИРОВАТЬ</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Секция акций -->
+        <section class="promotions" id="promotions">
+            <div class="container">
+                <h2 class="section-title">АКЦИИ</h2>
+                <div class="promotions-grid">
+                    <!-- Карточка акции 1 -->
+                    <div class="promotion-card">
+                        <div class="promotion-image">
+                            <img src="images/promotion1.jpg" alt="Акция 1">
+                        </div>
+                        <button class="more-btn" onclick="openModal(1)">Подробнее</button>
+                    </div>
+
+                    <!-- Карточка акции 2 -->
+                    <div class="promotion-card">
+                        <div class="promotion-image">
+                            <img src="images/promotion2.jpg" alt="Акция 2">
+                        </div>
+                        <button class="more-btn" onclick="openModal(2)">Подробнее</button>
+                    </div>
+
+                    <!-- Карточка акции 3 -->
+                    <div class="promotion-card">
+                        <div class="promotion-image">
+                            <img src="images/promotion3.jpg" alt="Акция 3">
+                        </div>
+                        <button class="more-btn" onclick="openModal(3)">Подробнее</button>
+                    </div>
+
+                    <!-- Карточка акции 4 -->
+                    <div class="promotion-card">
+                        <div class="promotion-image">
+                            <img src="images/promotion4.jpg" alt="Акция 4">
+                        </div>
+                        <button class="more-btn" onclick="openModal(4)">Подробнее</button>
+                    </div>
+
+                    <!-- Карточка акции 5 -->
+                    <div class="promotion-card">
+                        <div class="promotion-image">
+                            <img src="images/promotion5.jpg" alt="Акция 5">
+                        </div>
+                        <button class="more-btn" onclick="openModal(5)">Подробнее</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Чат-бот для бронирования -->
+    <div class="chatbot-container" id="chatbot">
+        <div class="chatbot-header">
+            <h3>Бронирование столика</h3>
+            <button class="close-btn" onclick="closeChat()">×</button>
+        </div>
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="message bot-message">
+                <p>Здравствуйте! Добро пожаловать в BESSONNICA BAR. Для бронирования столика, пожалуйста, укажите:</p>
+                <p>1. Ваше имя</p>
+                <p>2. Количество гостей</p>
+                <p>3. Дату и время</p>
+                <p>4. Телефон для связи</p>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="userInput" placeholder="Введите ваше сообщение..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Отправить</button>
+        </div>
+    </div>
+
+    <!-- Кнопка чат-бота -->
+    <button class="chatbot-toggle" id="chatToggle" onclick="toggleChat()">💬</button>
+
+    <!-- Модальное окно для акций -->
+    <div class="modal" id="promotionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Акция</h2>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <img id="modalImage" src="" alt="Акция">
+                <p id="modalDescription">Описание акции</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
