@@ -3,7 +3,7 @@
  * Импорт статичного меню из menu.html в базу данных Neon.
  * Использование: node scripts/seed-menu.js [--force]
  * Читает DATABASE_URL из .env (или переменной окружения).
- * Без --force ничего не делает, если в menu_categories уже есть записи.
+ * Без --force ничего не делает, если в categories уже есть записи.
  */
 const fs = require('fs');
 const path = require('path');
@@ -109,20 +109,20 @@ async function main() {
   });
 
   try {
-    const count = await pool.query('SELECT COUNT(*) FROM menu_categories');
+    const count = await pool.query('SELECT COUNT(*) FROM categories');
     if (parseInt(count.rows[0].count) > 0 && !force) {
       console.log('В базе уже есть категории. Используйте --force для повторной загрузки (старые данные будут удалены).');
       process.exit(0);
     }
 
     if (force) {
-      await pool.query('DELETE FROM menu_items');
-      await pool.query('DELETE FROM menu_categories');
+      await pool.query('DELETE FROM items');
+      await pool.query('DELETE FROM categories');
     }
 
     for (const category of categories) {
       const catResult = await pool.query(
-        'INSERT INTO menu_categories (name, order_index) VALUES ($1, $2) RETURNING id',
+        'INSERT INTO categories (name, order_index) VALUES ($1, $2) RETURNING id',
         [category.name, category.order_index]
       );
       const categoryId = catResult.rows[0].id;
@@ -130,7 +130,7 @@ async function main() {
       for (let i = 0; i < category.items.length; i++) {
         const item = category.items[i];
         await pool.query(
-          `INSERT INTO menu_items (category_id, name, description, weight, price, image_url, order_index)
+          `INSERT INTO items (category_id, name, description, weight, price, image_url, order_index)
            VALUES ($1, $2, $3, $4, $5, $6, $7)`,
           [categoryId, item.name, item.description, item.weight, item.price, item.image_url, i]
         );

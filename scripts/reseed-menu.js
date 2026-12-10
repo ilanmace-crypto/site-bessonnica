@@ -31,19 +31,19 @@ const pool = new Pool({
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    await client.query('TRUNCATE TABLE menu_items, menu_categories RESTART IDENTITY CASCADE');
+    await client.query('TRUNCATE TABLE items, categories RESTART IDENTITY CASCADE');
 
     let catIdx = 0, itemTotal = 0;
     for (const cat of MENU) {
       const catRes = await client.query(
-        'INSERT INTO menu_categories (name, order_index) VALUES ($1, $2) RETURNING id',
+        'INSERT INTO categories (name, order_index) VALUES ($1, $2) RETURNING id',
         [cat.name, catIdx++]
       );
       const categoryId = catRes.rows[0].id;
       let itemIdx = 0;
       for (const it of cat.items || []) {
         await client.query(
-          `INSERT INTO menu_items (category_id, name, description, weight, price, image_url, available, order_index)
+          `INSERT INTO items (category_id, name, description, weight, price, image_url, available, order_index)
            VALUES ($1, $2, $3, $4, $5, NULL, TRUE, $6)`,
           [categoryId, it.name, it.description || null, it.weight || null, String(it.price), itemIdx++]
         );

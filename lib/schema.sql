@@ -1,20 +1,23 @@
 -- Таблица категорий меню
-CREATE TABLE IF NOT EXISTS menu_categories (
+CREATE TABLE IF NOT EXISTS categories (
   id SERIAL PRIMARY KEY,
   name VARCHAR(255) NOT NULL,
   order_index INTEGER DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Таблица блюд
-CREATE TABLE IF NOT EXISTS menu_items (
+-- Таблица блюд (фото хранится в базе: image_data — base64, image_mime — тип)
+CREATE TABLE IF NOT EXISTS items (
   id SERIAL PRIMARY KEY,
-  category_id INTEGER REFERENCES menu_categories(id),
+  category_id INTEGER REFERENCES categories(id) ON DELETE CASCADE,
   name VARCHAR(255) NOT NULL,
   description TEXT,
   weight VARCHAR(50),
   price DECIMAL(10, 2) NOT NULL,
   image_url VARCHAR(500),
+  image_data TEXT,
+  image_mime VARCHAR(50),
+  image_updated_at TIMESTAMP,
   available BOOLEAN DEFAULT true,
   order_index INTEGER DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -34,18 +37,6 @@ CREATE TABLE IF NOT EXISTS bookings (
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Таблица заказов
-CREATE TABLE IF NOT EXISTS orders (
-  id SERIAL PRIMARY KEY,
-  booking_id INTEGER REFERENCES bookings(id),
-  items JSONB NOT NULL,
-  total_price DECIMAL(10, 2) NOT NULL,
-  status VARCHAR(50) DEFAULT 'pending', -- pending, sent, completed
-  telegram_message_id INTEGER,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
 -- Таблица админов
 CREATE TABLE IF NOT EXISTS admins (
   id SERIAL PRIMARY KEY,
@@ -55,7 +46,6 @@ CREATE TABLE IF NOT EXISTS admins (
 );
 
 -- Индексы для оптимизации
-CREATE INDEX IF NOT EXISTS idx_menu_items_category ON menu_items(category_id);
+CREATE INDEX IF NOT EXISTS idx_items_category ON items(category_id);
 CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings(status);
 CREATE INDEX IF NOT EXISTS idx_bookings_date ON bookings(booking_date);
-CREATE INDEX IF NOT EXISTS idx_orders_booking ON orders(booking_id);
