@@ -1,198 +1,176 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Напитки - BESSONNICA BAR</title>
-    <link rel="stylesheet" href="style.css?v=2">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Барная карта — BESSONNICA BAR | Ошмяны</title>
+<meta name="description" content="Барная карта рестобара BESSONNICA: коктейли, виски, безалкогольные напитки. Цены в BYN. 18+">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header class="header">
-        <div class="container">
-            <div class="header-content">
-                <div class="logo">
-                    <h1><a href="index.html">BESSONNICA BAR</a></h1>
-                </div>
-                
-                <nav class="nav">
-                    <ul class="nav-list">
-                        <li><a href="index.html">ГЛАВНАЯ</a></li>
-                        <li><a href="menu.html">МЕНЮ</a></li>
-                        <li><a href="drinks.html" class="active">НАПИТКИ</a></li>
-                        <li><a href="promotions.html">АКЦИИ</a></li>
-                        <li><a href="about.html">ЭТО МЫ</a></li>
-                        <li><a href="contacts.html">КОНТАКТЫ</a></li>
-                    </ul>
-                </nav>
-                
-                <div class="header-info">
-                    <button class="book-btn" onclick="openChat()">ЗАБРОНИРОВАТЬ</button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <main class="main">
-        <section class="menu-section drinks-section">
-            <div class="container">
-                <h2 class="section-title">НАПИТКИ</h2>
-                <p class="menu-subtitle">Наше барное меню</p>
-                
-                <div class="menu-accordion">
-                    <!-- Категория коктейлей -->
-                    <div class="accordion-item">
-                        <div class="accordion-header" onclick="toggleAccordion(0)">
-                            <h3>Коктейли</h3>
-                            <span class="accordion-icon">+</span>
-                        </div>
-                        <div class="accordion-content">
-                            <div class="menu-items">
-                                <div class="menu-item">
-                                    <div class="menu-item-image">
-                                        <img src="images/drinks/mojito.jpg" alt="Мохито">
-                                    </div>
-                                    <div class="menu-item-info">
-                                        <h4>Мохито</h4>
-                                        <span class="price">18 BYN</span>
-                                    </div>
-                                </div>
-                                <div class="menu-item">
-                                    <div class="menu-item-image">
-                                        <img src="images/drinks/margarita.jpg" alt="Маргарита">
-                                    </div>
-                                    <div class="menu-item-info">
-                                        <h4>Маргарита</h4>
-                                        <span class="price">20 BYN</span>
-                                    </div>
-                                </div>
-                                <div class="menu-item">
-                                    <div class="menu-item-image">
-                                        <img src="images/drinks/old-fashioned.jpg" alt="Олд фешн">
-                                    </div>
-                                    <div class="menu-item-info">
-                                        <h4>Олд фешн</h4>
-                                        <span class="price">22 BYN</span>
-                                    </div>
-                                </div>
-                                <div class="menu-item">
-                                    <div class="menu-item-image">
-                                        <img src="images/drinks/cosmopolitan.jpg" alt="Космополитен">
-                                    </div>
-                                    <div class="menu-item-info">
-                                        <h4>Космополитен</h4>
-                                        <span class="price">19 BYN</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Категория виски -->
-                    <div class="accordion-item">
-                        <div class="accordion-header" onclick="toggleAccordion(1)">
-                            <h3>Виски</h3>
-                            <span class="accordion-icon">+</span>
-                        </div>
-                        <div class="accordion-content">
-                            <div class="menu-items">
-                                <div class="menu-item">
-                                    <div class="menu-item-image">
-                                        <img src="images/drinks/jack-daniels.jpg" alt="Джек Дэниэлс">
-                                    </div>
-                                    <div class="menu-item-info">
-                                        <h4>Джек Дэниэлс</h4>
-                                        <span class="price">15 BYN</span>
-                                    </div>
-                                </div>
-                                <div class="menu-item">
-                                    <div class="menu-item-image">
-                                        <img src="images/drinks/jameson.jpg" alt="Джеймесон">
-                                    </div>
-                                    <div class="menu-item-info">
-                                        <h4>Джеймесон</h4>
-                                        <span class="price">14 BYN</span>
-                                    </div>
-                                </div>
-                                <div class="menu-item">
-                                    <div class="menu-item-image">
-                                        <img src="images/drinks/macallan.jpg" alt="Макаллан">
-                                    </div>
-                                    <div class="menu-item-info">
-                                        <h4>Макаллан</h4>
-                                        <span class="price">25 BYN</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Категория безалкогольных -->
-                    <div class="accordion-item">
-                        <div class="accordion-header" onclick="toggleAccordion(2)">
-                            <h3>Безалкогольные</h3>
-                            <span class="accordion-icon">+</span>
-                        </div>
-                        <div class="accordion-content">
-                            <div class="menu-items">
-                                <div class="menu-item">
-                                    <div class="menu-item-image">
-                                        <img src="images/drinks/mint-lemonade.jpg" alt="Мятный лимонад">
-                                    </div>
-                                    <div class="menu-item-info">
-                                        <h4>Мятный лимонад</h4>
-                                        <span class="price">8 BYN</span>
-                                    </div>
-                                </div>
-                                <div class="menu-item">
-                                    <div class="menu-item-image">
-                                        <img src="images/drinks/berry-smoothie.jpg" alt="Ягодный смузи">
-                                    </div>
-                                    <div class="menu-item-info">
-                                        <h4>Ягодный смузи</h4>
-                                        <span class="price">10 BYN</span>
-                                    </div>
-                                </div>
-                                <div class="menu-item">
-                                    <div class="menu-item-image">
-                                        <img src="images/drinks/coffee.jpg" alt="Кофе">
-                                    </div>
-                                    <div class="menu-item-info">
-                                        <h4>Кофе</h4>
-                                        <span class="price">6 BYN</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Чат-бот для бронирования -->
-    <div class="chatbot-container" id="chatbot" style="display: none;">
-        <div class="chatbot-header">
-            <h3>Бронирование столика</h3>
-            <button class="close-btn" onclick="closeChat()">×</button>
-        </div>
-        <div class="chatbot-messages" id="chatMessages">
-            <div class="message bot-message">
-                <p>Здравствуйте! Добро пожаловать в BESSONNICA BAR. Для бронирования столика, пожалуйста, укажите:</p>
-                <p>1. Ваше имя</p>
-                <p>2. Количество гостей</p>
-                <p>3. Дату и время</p>
-                <p>4. Телефон для связи</p>
-            </div>
-        </div>
-        <div class="chatbot-input">
-            <input type="text" id="userInput" placeholder="Введите ваше сообщение..." onkeypress="handleKeyPress(event)">
-            <button onclick="sendMessage()">Отправить</button>
-        </div>
+<header class="header">
+  <div class="container">
+    <div class="header-content">
+      <div class="logo"><h1><a href="index.html">BESSONNICA BAR</a></h1></div>
+      <nav class="nav">
+        <ul class="nav-list">
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="menu.html">Меню</a></li>
+          <li><a href="drinks.html" class="active">Напитки</a></li>
+          <li><a href="promotions.html">Акции</a></li>
+          <li><a href="about.html">Это мы</a></li>
+          <li><a href="contacts.html">Контакты</a></li>
+        </ul>
+      </nav>
+      <div class="header-info">
+        <button class="book-btn" onclick="openChat()">Забронировать</button>
+        <button class="nav-toggle" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+      </div>
     </div>
+  </div>
+</header>
 
-    <!-- Кнопка чат-бота -->
-    <button class="chatbot-toggle" id="chatToggle" onclick="toggleChat()">💬</button>
+<main class="main">
+  <div class="page-head">
+    <div class="container">
+      <p class="eyebrow">Барная карта · 18+</p>
+      <h2 class="section-title">Напитки</h2>
+      <p class="menu-subtitle">Коктейли, крепкое и безалкогольное · цены в BYN</p>
+    </div>
+  </div>
 
-    <script src="script.js?v=2"></script>
+  <div class="menu-toolbar">
+    <div class="container">
+      <div class="toolbar-row">
+        <div class="cat-tabs" id="catTabs"></div>
+        <div class="search-field">
+          <span class="ico">🔍</span>
+          <input type="search" id="drinkSearch" placeholder="Найти напиток…" aria-label="Поиск по барной карте">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section style="padding-bottom:80px">
+    <div class="container">
+      <div class="notice-bar">
+        <span class="ico">🍸</span>
+        <div>
+          <p>Заказ напитков — только у бармена в баре. Через сайт можно забронировать столик.</p>
+          <p>Коктейли 1+1 по пятницам с 22:00 до 01:00 и в счастливые часы Вс–Чт 19:00–21:00 — <a href="promotions.html">все акции</a>.</p>
+        </div>
+      </div>
+      <p class="menu-count" id="drinkCount"></p>
+      <div id="drinkRoot"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <h4>BESSONNICA BAR</h4>
+        <p>Место, где ночь начинается</p>
+        <p style="margin-top:12px"><span class="age">18+</span></p>
+      </div>
+      <div>
+        <h4>Разделы</h4>
+        <p><a href="menu.html">Меню кухни</a> · <a href="promotions.html">Акции</a></p>
+        <p><a href="contacts.html">Контакты</a></p>
+      </div>
+      <div>
+        <h4>Контакты</h4>
+        <p>Ошмяны, ул. Строителей, 36</p>
+        <p data-phone></p>
+      </div>
+    </div>
+    <p class="footer-note">© <span data-year></span> BESSONNICA BAR. Чрезмерное употребление алкоголя вредит вашему здоровью.</p>
+  </div>
+</footer>
+
+<div class="chatbot-container" id="chatbot" style="display:none">
+  <div class="chatbot-header">
+    <h3>Бронирование столика</h3>
+    <button class="close-btn" onclick="closeChat()" aria-label="Закрыть">×</button>
+  </div>
+  <div class="chatbot-messages" id="chatMessages" aria-live="polite">
+    <div class="message bot-message">
+      <p>Привет! Это BESSONNICA BAR 🌙 Забронируем столик? Ответь на пару вопросов.</p>
+      <p>Как вас зовут?</p>
+    </div>
+  </div>
+  <div class="chatbot-input">
+    <input type="text" id="userInput" placeholder="Введите сообщение..." onkeypress="handleKeyPress(event)" aria-label="Сообщение">
+    <button onclick="sendMessage()">Отправить</button>
+  </div>
+</div>
+<button class="chatbot-toggle" id="chatToggle" onclick="toggleChat()" aria-label="Бронирование столика">💬</button>
+
+<script src="script.js"></script>
+<script>
+const DRINKS = [
+  { name:'Коктейли', icon:'🍹', items:[
+    { name:'Мохито', description:'белый ром, лайм, мята, тростниковый сахар, содовая', price:'18.00' },
+    { name:'Маргарита', description:'текила, трипл-сек, лайм, солёный край', price:'20.00' },
+    { name:'Олд фешн', description:'бурбон, биттер, тростниковый сахар, апельсин', price:'22.00' },
+    { name:'Космополитен', description:'водка, трипл-сек, клюква, лайм', price:'19.00' }
+  ]},
+  { name:'Виски', icon:'🥃', items:[
+    { name:'Джек Дэниэлс', description:'Tennessee Whiskey, 50 мл', price:'15.00' },
+    { name:'Джеймесон', description:'Irish Whiskey, 50 мл', price:'14.00' },
+    { name:'Макаллан', description:'Single Malt Speyside, 50 мл', price:'25.00' }
+  ]},
+  { name:'Безалкогольные', icon:'🥤', items:[
+    { name:'Мятный лимонад', description:'мята, лайм, содовая, лёд', price:'8.00' },
+    { name:'Ягодный смузи', description:'сезонные ягоды, банан, йогурт', price:'10.00' },
+    { name:'Кофе', description:'эспрессо / американо / капучино', price:'6.00' }
+  ]}
+];
+
+let activeCat = 'all', query = '';
+const slug = s => 'cat-' + String(s).toLowerCase().replace(/[^a-zа-я0-9]+/gi, '-');
+const money = p => Number(p).toFixed(2).replace(/\.00$/, '') + ' BYN';
+
+function cardHTML(i, icon) {
+  return `<article class="dish-card">
+    <div class="dish-thumb">${icon}</div>
+    <div class="dish-body">
+      <h4>${esc(i.name)}</h4>
+      ${i.description ? `<p class="dish-desc">${esc(i.description)}</p>` : ''}
+      <div class="dish-meta"><span class="dish-price">${money(i.price)}</span></div>
+    </div>
+  </article>`;
+}
+function render() {
+  const q = query.trim().toLowerCase();
+  let total = 0;
+  const html = DRINKS.filter(c => activeCat === 'all' || c.name === activeCat).map(c => {
+    const items = c.items.filter(i => !q || i.name.toLowerCase().includes(q) || (i.description || '').toLowerCase().includes(q));
+    if (!items.length) return '';
+    total += items.length;
+    return `<section class="cat-block" id="${slug(c.name)}">
+      <div class="cat-head"><h3>${c.icon} ${esc(c.name)}</h3><span class="rule"></span><span class="cnt">${items.length}</span></div>
+      <div class="dish-grid">${items.map(i => cardHTML(i, c.icon)).join('')}</div>
+    </section>`;
+  }).join('');
+  document.getElementById('drinkRoot').innerHTML = html || '<div class="empty-state">Ничего не нашлось. Спроси у бармена — карта шире, чем сайт 😉</div>';
+  document.getElementById('drinkCount').textContent = total ? `Позиций: ${total}` : '';
+}
+function renderTabs() {
+  const tabs = document.getElementById('catTabs');
+  const all = [{ name:'all', label:'Вся карта' }].concat(DRINKS.map(c => ({ name:c.name, label:c.icon + ' ' + c.name })));
+  tabs.innerHTML = all.map(t => `<button class="cat-tab${t.name === activeCat ? ' active' : ''}" data-cat="${esc(t.name)}">${esc(t.label)}</button>`).join('');
+  tabs.querySelectorAll('.cat-tab').forEach(b => b.addEventListener('click', () => {
+    activeCat = b.dataset.cat; renderTabs(); render();
+    const el = activeCat !== 'all' ? document.getElementById(slug(activeCat)) : null;
+    if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); else window.scrollTo({ top:0, behavior:'smooth' });
+  }));
+}
+document.getElementById('drinkSearch').addEventListener('input', e => { query = e.target.value; render(); });
+renderTabs(); render();
+</script>
 </body>
 </html>

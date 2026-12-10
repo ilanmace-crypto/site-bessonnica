@@ -1,124 +1,123 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Акции — BESSONNICA BAR | Ошмяны</title>
-  <meta name="description" content="Действующие акции рестобара BESSONNICA: счастливые часы, коктейли 1+1, акции на настойки, кофе + десерт.">
-  <meta name="theme-color" content="#0a0a0c">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=3">
-  <style>
-    .promo-card-body { padding: 16px 18px; }
-    .promo-card-body h4 { font-size: 16px; margin-bottom: 4px; }
-    .promo-card-body p { font-size: 13.5px; color: var(--muted); }
-    .lightbox { position: fixed; inset: 0; z-index: 2500; background: rgba(5,5,8,.93); display: none; align-items: center; justify-content: center; padding: 24px; }
-    .lightbox.active { display: flex; }
-    .lightbox img { max-width: min(94vw, 720px); max-height: 88vh; border-radius: var(--radius); box-shadow: var(--shadow); }
-    .lightbox-close { position: absolute; top: 16px; right: 22px; background: none; border: none; color: #fff; font-size: 40px; cursor: pointer; line-height: 1; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Акции — BESSONNICA BAR | Ошмяны</title>
+<meta name="description" content="Действующие акции рестобара BESSONNICA: счастливые часы, коктейли 1+1, акции на настойки, кофе + десерт за 10 рублей.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="header">
-    <div class="container">
-      <div class="header-content">
-        <div class="logo"><h1><a href="index.html">BESSONNICA BAR</a></h1></div>
-        <nav class="nav">
-          <ul class="nav-list">
-            <li><a href="index.html">Главная</a></li>
-            <li><a href="menu.html">Меню</a></li>
-            <li><a href="drinks.html">Напитки</a></li>
-            <li><a href="promotions.html" class="active">Акции</a></li>
-            <li><a href="about.html">Это мы</a></li>
-            <li><a href="contacts.html">Контакты</a></li>
-          </ul>
-        </nav>
-        <div class="header-info">
-          <button class="book-btn" onclick="openChat()">Забронировать</button>
-          <button class="nav-toggle" aria-label="Открыть меню"><span></span><span></span><span></span></button>
-        </div>
+<header class="header">
+  <div class="container">
+    <div class="header-content">
+      <div class="logo"><h1><a href="index.html">BESSONNICA BAR</a></h1></div>
+      <nav class="nav">
+        <ul class="nav-list">
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="menu.html">Меню</a></li>
+          <li><a href="drinks.html">Напитки</a></li>
+          <li><a href="promotions.html" class="active">Акции</a></li>
+          <li><a href="about.html">Это мы</a></li>
+          <li><a href="contacts.html">Контакты</a></li>
+        </ul>
+      </nav>
+      <div class="header-info">
+        <button class="book-btn" onclick="openChat()">Забронировать</button>
+        <button class="nav-toggle" aria-label="Открыть меню"><span></span><span></span><span></span></button>
       </div>
-    </div>
-  </header>
-
-  <main class="main">
-    <section class="promotions">
-      <div class="container">
-        <h2 class="section-title">Акции</h2>
-        <p class="menu-subtitle">Нажми «Рассмотреть» — постер откроется крупно</p>
-        <div class="promotions-grid" id="promosGrid"></div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-inner">
-        <div>
-          <h4>BESSONNICA BAR</h4>
-          <p>Место, где ночь начинается</p>
-          <p style="margin-top:12px"><span class="age">18+</span></p>
-        </div>
-        <div>
-          <h4>Контакты</h4>
-          <p>Ошмяны, ул. Строителей, 36</p>
-          <p><a href="tel:+375293980098">+375 29 398-00-98</a></p>
-        </div>
-      </div>
-      <p style="margin-top:28px; color:var(--muted); font-size:13px">© <span id="year"></span> BESSONNICA BAR. Чрезмерное употребление алкоголя вредит вашему здоровью.</p>
-    </div>
-  </footer>
-
-  <!-- Лайтбокс -->
-  <div class="lightbox" id="lightbox">
-    <button class="lightbox-close" onclick="closeLightbox()" aria-label="Закрыть">×</button>
-    <img id="lightboxImg" src="" alt="Акция крупно">
-  </div>
-
-  <!-- Чат-бот бронирования -->
-  <div class="chatbot-container" id="chatbot" style="display: none;">
-    <div class="chatbot-header">
-      <h3>Бронирование столика</h3>
-      <button class="close-btn" onclick="closeChat()">×</button>
-    </div>
-    <div class="chatbot-messages" id="chatMessages">
-      <div class="message bot-message">
-        <p>Привет! Это BESSONNICA BAR 🌙 Забронируем столик? Ответь на пару вопросов.</p>
-        <p>Как вас зовут?</p>
-      </div>
-    </div>
-    <div class="chatbot-input">
-      <input type="text" id="userInput" placeholder="Введите сообщение..." onkeypress="handleKeyPress(event)">
-      <button onclick="sendMessage()">Отправить</button>
     </div>
   </div>
-  <button class="chatbot-toggle" id="chatToggle" onclick="toggleChat()">💬</button>
+</header>
 
-  <script src="promos.js?v=3"></script>
-  <script src="script.js?v=3"></script>
-  <script>
-    const grid = document.getElementById('promosGrid');
-    grid.innerHTML = PROMOS.map((p, i) => `
-      <div class="promotion-card">
-        <div class="promotion-image"><img src="${p.img}" alt="${p.alt}" loading="lazy"></div>
-        <div class="promo-card-body"><h4>${p.title}</h4><p>${p.caption}</p></div>
-        <button class="more-btn" onclick="openLightbox(${i})">Рассмотреть</button>
-      </div>`).join('');
+<main class="main">
+  <div class="page-head">
+    <div class="container">
+      <p class="eyebrow">Выгодно каждый день</p>
+      <h2 class="section-title">Акции</h2>
+      <p class="menu-subtitle">Нажми «Рассмотреть» — постер откроется крупно</p>
+    </div>
+  </div>
 
-    function openLightbox(i) {
-      document.getElementById('lightboxImg').src = PROMOS[i].img;
-      document.getElementById('lightboxImg').alt = PROMOS[i].alt;
-      document.getElementById('lightbox').classList.add('active');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeLightbox() {
-      document.getElementById('lightbox').classList.remove('active');
-      document.body.style.overflow = 'auto';
-    }
-    document.getElementById('lightbox').addEventListener('click', e => {
-      if (e.target === e.currentTarget) closeLightbox();
-    });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
-  </script>
+  <section style="padding-bottom:80px">
+    <div class="container">
+      <div class="promotions-grid" id="promosGrid"></div>
+      <div class="section-cta"><button class="btn btn-primary" onclick="openChat()">Забронировать столик</button></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <h4>BESSONNICA BAR</h4>
+        <p>Место, где ночь начинается</p>
+        <p style="margin-top:12px"><span class="age">18+</span></p>
+      </div>
+      <div>
+        <h4>Разделы</h4>
+        <p><a href="menu.html">Меню</a> · <a href="drinks.html">Напитки</a></p>
+        <p><a href="about.html">Это мы</a> · <a href="contacts.html">Контакты</a></p>
+      </div>
+      <div>
+        <h4>Контакты</h4>
+        <p>Ошмяны, ул. Строителей, 36</p>
+        <p data-phone></p>
+      </div>
+    </div>
+    <p class="footer-note">© <span data-year></span> BESSONNICA BAR. Акции действуют в баре. Чрезмерное употребление алкоголя вредит вашему здоровью.</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()" aria-label="Закрыть">×</button>
+  <img id="lightboxImg" src="" alt="Акция крупно">
+</div>
+
+<div class="chatbot-container" id="chatbot" style="display:none">
+  <div class="chatbot-header">
+    <h3>Бронирование столика</h3>
+    <button class="close-btn" onclick="closeChat()" aria-label="Закрыть">×</button>
+  </div>
+  <div class="chatbot-messages" id="chatMessages" aria-live="polite">
+    <div class="message bot-message">
+      <p>Привет! Это BESSONNICA BAR 🌙 Забронируем столик? Ответь на пару вопросов.</p>
+      <p>Как вас зовут?</p>
+    </div>
+  </div>
+  <div class="chatbot-input">
+    <input type="text" id="userInput" placeholder="Введите сообщение..." onkeypress="handleKeyPress(event)" aria-label="Сообщение">
+    <button onclick="sendMessage()">Отправить</button>
+  </div>
+</div>
+<button class="chatbot-toggle" id="chatToggle" onclick="toggleChat()" aria-label="Бронирование столика">💬</button>
+
+<script src="promos.js"></script>
+<script src="script.js"></script>
+<script>
+  const grid = document.getElementById('promosGrid');
+  grid.innerHTML = PROMOS.map((p, i) => `
+    <div class="promotion-card">
+      <div class="promotion-image"><img src="${p.img}" alt="${p.alt}" loading="lazy"></div>
+      <div class="promo-card-body"><h4>${p.title}</h4><p>${p.caption}</p></div>
+      <button class="more-btn" onclick="openLightbox(${i})">Рассмотреть</button>
+    </div>`).join('');
+
+  function openLightbox(i) {
+    const img = document.getElementById('lightboxImg');
+    img.src = PROMOS[i].img; img.alt = PROMOS[i].alt;
+    document.getElementById('lightbox').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('lightbox').addEventListener('click', e => { if (e.target === e.currentTarget) closeLightbox(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
 </body>
 </html>

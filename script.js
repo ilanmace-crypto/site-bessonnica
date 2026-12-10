@@ -1,119 +1,157 @@
-/* ============ BESSONNICA · script v2 ============ */
+/* ===== BESSONNICA · script v4 — только бронирование, без заказов еды ===== */
 
-/* ---- Toasts (заменяют alert на всех страницах) ---- */
+const SITE = {
+  phone: '+375 29 398-00-98',
+  tel: '+375293980098',
+  address: 'Ошмяны, ул. Строителей, 36',
+  /* Расписание по действующим постерам: кофе Пн–Пт 12–16, счастливые часы Вс–Чт 19–21, Пт коктейли 22–01 */
+  schedule: { 0:[15,24], 1:[12,24], 2:[12,24], 3:[12,24], 4:[12,24], 5:[12,28], 6:[15,28] },
+  hoursFull: ['Пн–Чт: 12:00 – 00:00', 'Пт: 12:00 – 04:00', 'Сб: 15:00 – 04:00', 'Вс: 15:00 – 00:00'],
+  hoursShort: ['Пн–Чт 12:00–00:00 · Пт 12:00–04:00', 'Сб 15:00–04:00 · Вс 15:00–00:00']
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+/* ---------- toasts ---------- */
 function showToast(text, type) {
-  let box = document.querySelector('.toast-container');
-  if (!box) {
-    box = document.createElement('div');
-    box.className = 'toast-container';
-    document.body.appendChild(box);
-  }
+  let box = $('.toast-container');
+  if (!box) { box = document.createElement('div'); box.className = 'toast-container'; document.body.appendChild(box); }
   const t = document.createElement('div');
   t.className = 'toast' + (type ? ' ' + type : '');
   t.textContent = text;
   box.appendChild(t);
-  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3500);
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 320); }, 3600);
 }
-window.alert = function (msg) { showToast(String(msg)); };
+window.alert = m => showToast(String(m));
 
-/* ---- Header: тень при скролле + бургер ---- */
-const headerEl = document.querySelector('.header');
-window.addEventListener('scroll', () => {
-  if (headerEl) headerEl.classList.toggle('scrolled', window.scrollY > 10);
-}, { passive: true });
-
-document.addEventListener('DOMContentLoaded', () => {
-  const navToggle = document.querySelector('.nav-toggle');
-  if (navToggle) {
-    document.body.classList.add('nav-enhanced');
-    navToggle.addEventListener('click', () => document.body.classList.toggle('nav-open'));
-    document.querySelectorAll('.nav-list a').forEach(a =>
-      a.addEventListener('click', () => document.body.classList.remove('nav-open')));
+/* ---------- расписание ---------- */
+const fmtHour = h => String(Math.floor(h) % 24).padStart(2, '0') + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0');
+function openState(at) {
+  const now = at || new Date();
+  const day = now.getDay(), hour = now.getHours() + now.getMinutes() / 60;
+  const today = SITE.schedule[day];
+  if (today && hour >= today[0] && hour < today[1]) return { open: true, until: today[1] };
+  const y = SITE.schedule[(day + 6) % 7];
+  if (y && y[1] > 24 && hour < y[1] - 24) return { open: true, until: y[1] };
+  if (today && hour < today[0]) return { open: false, next: today[0] };
+  for (let i = 1; i <= 7; i++) {
+    const d = SITE.schedule[(day + i) % 7];
+    if (d) return { open: false, next: d[0], inDays: i };
   }
-  document.querySelectorAll('.reveal').forEach(el => {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
-    }, { threshold: 0.12 });
-    io.observe(el);
-  });
-  const yearEl = document.getElementById('year');
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-  renderOpenStatus();
-  loadHomeMenu();
-  initChatSuggestions();
-});
-
-/* ---- Статус «открыто/закрыто» (для новой главной) ---- */
-/* Пн, Вт — выходной. Вс до 00:00 — уточни, если иначе */
-const SCHEDULE = { 0: [15, 24], 3: [12, 24], 4: [12, 24], 5: [12, 28], 6: [15, 28] };
-function renderOpenStatus() {
+  return { open: false };
+}
+function renderStatus() {
   const el = document.getElementById('openStatus');
   if (!el) return;
-  const now = new Date();
-  const day = now.getDay(), hour = now.getHours() + now.getMinutes() / 60;
-  let open = false, until = null;
-  const today = SCHEDULE[day];
-  if (today && hour >= today[0] && hour < today[1]) { open = true; until = today[1]; }
-  const yesterday = SCHEDULE[(day + 6) % 7];
-  if (!open && yesterday && yesterday[1] > 24 && hour < yesterday[1] - 24) { open = true; until = yesterday[1]; }
-  el.classList.add(open ? 'open' : 'closed');
-  const fmt = h => String(h % 24).padStart(2, '0') + ':00';
-  el.innerHTML = '<span class="dot-live"></span>' + (open ? 'Открыто до ' + fmt(until) : 'Сейчас закрыто');
+  const s = openState();
+  el.classList.add(s.open ? 'open' : 'closed');
+  el.innerHTML = '<span class="dot-live"></span>' + (s.open
+    ? 'Открыто до ' + fmtHour(s.until)
+    : 'Сейчас закрыто' + (s.next != null ? ' · откроемся в ' + fmtHour(s.next) : ''));
+}
+function renderHours() {
+  document.querySelectorAll('[data-hours]').forEach(el => {
+    const lines = el.dataset.hours === 'short' ? SITE.hoursShort : SITE.hoursFull;
+    el.innerHTML = lines.map(l => '<p>' + esc(l) + '</p>').join('');
+  });
+  document.querySelectorAll('[data-phone]').forEach(el => {
+    el.innerHTML = '<a href="tel:' + SITE.tel + '">' + SITE.phone + '</a>';
+  });
 }
 
-/* ---- Хиты меню на главной (из /api/menu) ---- */
+/* ---------- хиты меню на главной (без корзины) ---------- */
 function loadHomeMenu() {
   const grid = document.getElementById('homeMenuGrid');
   if (!grid) return;
   fetch('/api/menu').then(r => r.json()).then(menu => {
-    if (!Array.isArray(menu)) return;
+    if (!Array.isArray(menu) || !menu.length) throw new Error('empty');
     const picks = [];
     menu.forEach(cat => {
-      const item = (cat.items || []).find(i => i.available && i.image_url);
-      if (item && picks.length < 8) picks.push(item);
+      const it = (cat.items || []).find(i => i.available !== false);
+      if (it && picks.length < 8) picks.push({ ...it, cat: cat.name });
     });
-    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    if (!picks.length) throw new Error('empty');
     grid.innerHTML = picks.map(i => `
-      <a class="dish-card reveal visible" href="menu.html" style="text-decoration:none">
-        <img src="${esc(i.image_url)}" alt="${esc(i.name)}" loading="lazy">
-        <div class="dish-card-body">
+      <a class="dish-card" href="menu.html" style="text-decoration:none">
+        <div class="dish-body">
+          <div class="dish-cat">${esc(i.cat)}</div>
           <h4>${esc(i.name)}</h4>
-          ${i.weight ? `<span class="weight">${esc(i.weight)}</span>` : ''}
-          <div class="price">${esc(i.price)} BYN</div>
+          <div class="dish-meta">
+            ${i.weight ? `<span class="dish-weight">${esc(i.weight)}</span>` : ''}
+            <span class="dish-price">${esc(i.price)} BYN</span>
+          </div>
         </div>
       </a>`).join('');
-  }).catch(() => {});
+  }).catch(() => {
+    grid.innerHTML = '<div class="empty-state">Меню обновляется. Загляните в раздел «Меню» или позвоните нам.</div>';
+  });
 }
 
-/* ---- Чат-бот бронирования ---- */
+/* ---------- галерея с лайтбоксом ---------- */
+function initGallery() {
+  const wrap = document.querySelector('[data-gallery]');
+  if (!wrap) return;
+  const figs = Array.from(wrap.querySelectorAll('figure'));
+  if (!figs.length) return;
+  const box = document.createElement('div');
+  box.className = 'lightbox';
+  box.innerHTML = '<button class="lightbox-close" aria-label="Закрыть">×</button>' +
+    '<button class="lightbox-nav prev" aria-label="Предыдущее">‹</button>' +
+    '<img alt=""><button class="lightbox-nav next" aria-label="Следующее">›</button>' +
+    '<div class="lightbox-caption"></div>';
+  document.body.appendChild(box);
+  const img = box.querySelector('img'), cap = box.querySelector('.lightbox-caption');
+  let idx = 0;
+  const show = i => {
+    idx = (i + figs.length) % figs.length;
+    const src = figs[idx].querySelector('img');
+    img.src = src.src; img.alt = src.alt || '';
+    cap.textContent = (idx + 1) + ' / ' + figs.length;
+  };
+  const open = i => { show(i); box.classList.add('active'); document.body.style.overflow = 'hidden'; };
+  const close = () => { box.classList.remove('active'); document.body.style.overflow = ''; };
+  figs.forEach((f, i) => f.addEventListener('click', () => open(i)));
+  box.querySelector('.lightbox-close').addEventListener('click', close);
+  box.querySelector('.prev').addEventListener('click', e => { e.stopPropagation(); show(idx - 1); });
+  box.querySelector('.next').addEventListener('click', e => { e.stopPropagation(); show(idx + 1); });
+  box.addEventListener('click', e => { if (e.target === box) close(); });
+  document.addEventListener('keydown', e => {
+    if (!box.classList.contains('active')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') show(idx - 1);
+    if (e.key === 'ArrowRight') show(idx + 1);
+  });
+}
+
+/* ---------- чат бронирования ---------- */
 let reservationData = { name: '', guests: '', date: '', time: '', phone: '' };
 let currentStep = 0;
+let sending = false;
 const steps = [
-  { field: 'name', question: 'Как вас зовут?', chips: [] },
-  { field: 'guests', question: 'Сколько будет гостей?', chips: ['2', '4', '6', '8'] },
-  { field: 'date', question: 'На какую дату? Например: 15.12 или «завтра».', chips: ['Сегодня', 'Завтра'] },
-  { field: 'time', question: 'На какое время? Например: 19:00.', chips: ['19:00', '21:00', '23:00'] },
-  { field: 'phone', question: 'Телефон для связи (+375 XX XXX-XX-XX):', chips: [] }
+  { field: 'name',    question: 'Как вас зовут?', chips: [] },
+  { field: 'guests',  question: 'Сколько будет гостей?', chips: ['2', '4', '6', '8'] },
+  { field: 'date',    question: 'На какую дату? Например: 15.12 или «завтра».', chips: ['Сегодня', 'Завтра'] },
+  { field: 'time',    question: 'На какое время? Например: 19:00.', chips: ['19:00', '21:00', '23:00'] },
+  { field: 'phone',   question: 'Телефон для связи (+375 XX XXX-XX-XX):', chips: [] }
 ];
 
 function toggleChat() {
   const c = document.getElementById('chatbot');
   if (!c) return;
-  c.style.display = (c.style.display === 'none' || c.style.display === '') ? 'flex' : 'none';
-  if (c.style.display === 'flex') { renderSuggestions(); scrollChat(); }
+  const opening = c.style.display !== 'flex';
+  c.style.display = opening ? 'flex' : 'none';
+  if (opening) { renderSuggestions(); scrollChat(); const i = document.getElementById('userInput'); if (i) i.focus(); }
 }
 function openChat() {
   const c = document.getElementById('chatbot');
-  if (c) { c.style.display = 'flex'; renderSuggestions(); scrollChat(); }
+  if (!c) return;
+  c.style.display = 'flex';
+  renderSuggestions(); scrollChat();
+  const i = document.getElementById('userInput'); if (i) i.focus();
 }
-function closeChat() {
-  const c = document.getElementById('chatbot');
-  if (c) c.style.display = 'none';
-}
-function scrollChat() {
-  const m = document.getElementById('chatMessages');
-  if (m) setTimeout(() => { m.scrollTop = m.scrollHeight; }, 50);
-}
+function closeChat() { const c = document.getElementById('chatbot'); if (c) c.style.display = 'none'; }
+function scrollChat() { const m = document.getElementById('chatMessages'); if (m) setTimeout(() => { m.scrollTop = m.scrollHeight; }, 40); }
 function handleKeyPress(e) { if (e.key === 'Enter') sendMessage(); }
 function sendMessage() {
   const input = document.getElementById('userInput');
@@ -123,10 +161,7 @@ function sendMessage() {
   input.value = '';
   sendMessageText(msg);
 }
-function sendMessageText(msg) {
-  addMessage(msg, 'user-message');
-  processMessage(msg);
-}
+function sendMessageText(msg) { addMessage(msg, 'user-message'); processMessage(msg); }
 function addMessage(text, className) {
   const box = document.getElementById('chatMessages');
   if (!box) return;
@@ -138,18 +173,13 @@ function addMessage(text, className) {
   box.appendChild(div);
   scrollChat();
 }
-function botSay(text, delay) {
-  setTimeout(() => addMessage(text, 'bot-message'), delay || 400);
-}
-
-/* Подсказки-кнопки под чатом */
+function botSay(text, delay) { setTimeout(() => addMessage(text, 'bot-message'), delay || 380); }
 function initChatSuggestions() {
   const chat = document.getElementById('chatbot');
   if (!chat || chat.querySelector('.chat-suggestions')) return;
   const div = document.createElement('div');
   div.className = 'chat-suggestions';
-  const inputRow = chat.querySelector('.chatbot-input');
-  chat.insertBefore(div, inputRow);
+  chat.insertBefore(div, chat.querySelector('.chatbot-input'));
   renderSuggestions();
 }
 function renderSuggestions() {
@@ -159,49 +189,49 @@ function renderSuggestions() {
   box.innerHTML = '';
   chips.forEach(text => {
     const b = document.createElement('button');
-    b.className = 'chip';
-    b.type = 'button';
-    b.textContent = text;
+    b.className = 'chip'; b.type = 'button'; b.textContent = text;
     b.onclick = () => sendMessageText(text);
     box.appendChild(b);
   });
 }
-
-/* Парсинг даты и времени */
 function parseDateStr(str) {
-  const s = str.trim().toLowerCase();
-  const now = new Date();
+  const s = str.trim().toLowerCase(), now = new Date();
   if (s === 'сегодня') return { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
-  if (s === 'завтра') {
-    const t = new Date(now.getTime() + 86400000);
-    return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() };
-  }
-  const match = s.match(/^(\d{1,2})[.\/\-](\d{1,2})(?:[.\/\-](\d{2,4}))?$/);
-  if (!match) return null;
-  let y = match[3] ? parseInt(match[3]) : now.getFullYear();
+  if (s === 'завтра') { const t = new Date(now.getTime() + 864e5); return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() }; }
+  const mt = s.match(/^(\d{1,2})[.\/\-](\d{1,2})(?:[.\/\-](\d{2,4}))?$/);
+  if (!mt) return null;
+  let y = mt[3] ? parseInt(mt[3]) : now.getFullYear();
   if (y < 100) y += 2000;
-  const m = parseInt(match[2]), d = parseInt(match[1]);
+  const m = parseInt(mt[2]), d = parseInt(mt[1]);
   if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+  const probe = new Date(y, m - 1, d);
+  if (probe.getMonth() !== m - 1 || probe.getDate() !== d) return null;
   return { y, m, d };
 }
 function parseTimeStr(str) {
-  const match = str.trim().match(/^(\d{1,2})(?:[:.\- ](\d{2}))?$/);
-  if (!match) return null;
-  const h = parseInt(match[1]), min = match[2] ? parseInt(match[2]) : 0;
+  const mt = str.trim().match(/^(\d{1,2})(?:[:.\- ](\d{2}))?$/);
+  if (!mt) return null;
+  const h = parseInt(mt[1]), min = mt[2] ? parseInt(mt[2]) : 0;
   if (h > 23 || min > 59) return null;
   return { h, min };
 }
-function validPhone(str) {
-  const digits = str.replace(/\D/g, '');
-  return digits.length >= 9 && digits.length <= 13;
+function normalizePhone(str) {
+  let d = String(str).replace(/\D/g, '');
+  if (d.length === 9) d = '375' + d;
+  else if (d.startsWith('80') && d.length === 11) d = '375' + d.slice(2);
+  return d.length >= 11 && d.length <= 13 ? '+' + d : null;
 }
-
+function withinHours(dt) {
+  const s = openState(dt);
+  return s.open;
+}
 function processMessage(message) {
   const msg = message.trim();
-  if (msg.toLowerCase() === 'новое бронирование') {
+  if (sending) { botSay('Секунду, отправляю предыдущую заявку…'); return; }
+  if (msg.toLowerCase() === 'новое бронирование' || msg.toLowerCase() === 'заново') {
     reservationData = { name: '', guests: '', date: '', time: '', phone: '' };
     currentStep = 0;
-    botSay('Отлично! Начнём заново. ' + steps[0].question);
+    botSay('Начнём заново. ' + steps[0].question);
     renderSuggestions();
     return;
   }
@@ -211,30 +241,32 @@ function processMessage(message) {
     return;
   }
   const step = steps[currentStep];
-
-  /* Валидация по шагу */
   if (step.field === 'name' && msg.length < 2) { botSay('Имя слишком короткое. ' + step.question); return; }
   if (step.field === 'guests') {
     const n = parseInt(msg);
     if (isNaN(n) || n < 1 || n > 50) { botSay('Укажи число гостей от 1 до 50.'); return; }
   }
   if (step.field === 'date' && !parseDateStr(msg)) { botSay('Не понял дату 🙈 Напиши, например, 15.12 или «завтра».'); return; }
-  if (step.field === 'time' && !parseTimeStr(msg)) { botSay('Не понял время. Напиши, например, 19:00.'); return; }
-  if (step.field === 'phone' && !validPhone(msg)) { botSay('Похоже, в номере ошибка. Формат: +375 29 123-45-67.'); return; }
+  if (step.field === 'time') {
+    const t = parseTimeStr(msg);
+    if (!t) { botSay('Не понял время. Напиши, например, 19:00.'); return; }
+    const d = parseDateStr(reservationData.date);
+    const probe = new Date(d.y, d.m - 1, d.d, t.h, t.min);
+    if (!withinHours(probe)) {
+      botSay('В это время мы закрыты. Расписание:\n' + SITE.hoursFull.join('\n') + '\n\nВыбери другое время.');
+      return;
+    }
+  }
+  if (step.field === 'phone' && !normalizePhone(msg)) { botSay('Похоже, в номере ошибка. Формат: +375 29 123-45-67.'); return; }
 
   reservationData[step.field] = msg;
   currentStep++;
   renderSuggestions();
-  if (currentStep < steps.length) {
-    botSay(steps[currentStep].question);
-  } else {
-    confirmReservation();
-  }
+  if (currentStep < steps.length) botSay(steps[currentStep].question);
+  else confirmReservation();
 }
-
 function confirmReservation() {
-  const d = parseDateStr(reservationData.date);
-  const t = parseTimeStr(reservationData.time);
+  const d = parseDateStr(reservationData.date), t = parseTimeStr(reservationData.time);
   const dt = new Date(d.y, d.m - 1, d.d, t.h, t.min);
   if (dt.getTime() < Date.now()) {
     currentStep = steps.findIndex(s => s.field === 'date');
@@ -242,80 +274,72 @@ function confirmReservation() {
     renderSuggestions();
     return;
   }
+  sending = true;
   botSay('Отправляю заявку…');
   fetch('/api/bookings', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       name: reservationData.name,
-      phone: reservationData.phone,
+      phone: normalizePhone(reservationData.phone),
       guests: parseInt(reservationData.guests),
-      booking_date: dt.toISOString(),
-      telegram_chat_id: null
+      booking_date: dt.toISOString()
     })
   })
     .then(r => r.json().then(data => ({ ok: r.ok, data })))
     .then(({ ok, data }) => {
+      sending = false;
       if (ok) {
-        const link = window.location.origin + '/menu.html?booking_id=' + data.id;
-        botSay('✅ Заявка №' + data.id + ' отправлена!\n\n' +
-          reservationData.name + ', гостей: ' + reservationData.guests + '\n' +
+        botSay('✅ Заявка №' + data.id + ' принята!\n\n' +
+          reservationData.name + ' · гостей: ' + reservationData.guests + '\n' +
           reservationData.date + ' в ' + reservationData.time + '\n\n' +
-          'Мы свяжемся с тобой для подтверждения. После подтверждения по ссылке можно будет собрать предзаказ:\n' + link);
-        showToast('Заявка №' + data.id + ' отправлена!', 'ok');
+          'Столик держим после подтверждения — мы перезвоним на ' + normalizePhone(reservationData.phone) + '.\n' +
+          'Если нужно быстрее: ' + SITE.phone);
+        showToast('Заявка №' + data.id + ' принята', 'ok');
       } else {
-        botSay('❌ ' + (data.error || 'Ошибка при отправке. Попробуй ещё раз или позвони нам.'));
+        botSay('❌ ' + (data.error || 'Не удалось отправить заявку. Позвони нам: ' + SITE.phone));
+        showToast('Ошибка отправки заявки', 'err');
       }
       renderSuggestions();
     })
     .catch(() => {
-      botSay('❌ Не удалось отправить заявку. Проверь интернет или позвони: +375 29 398-00-98.');
+      sending = false;
+      botSay('❌ Нет связи с сервером. Позвони нам: ' + SITE.phone);
       renderSuggestions();
     });
 }
 
-/* ---- Аккордеон меню (menu.html / drinks.html) ---- */
-function toggleAccordion(index) {
-  const dynamicMenu = document.getElementById('dynamicMenu');
-  const staticMenu = document.getElementById('staticMenu');
-  let items;
-  if (dynamicMenu && dynamicMenu.style.display !== 'none') {
-    items = dynamicMenu.querySelectorAll('.accordion-item');
-  } else if (staticMenu) {
-    items = staticMenu.querySelectorAll('.accordion-item');
-  } else {
-    items = document.querySelectorAll('.accordion-item');
-  }
-  items.forEach((item, i) => { if (i !== index) item.classList.remove('active'); });
-  if (items[index]) items[index].classList.toggle('active');
-}
+/* ---------- инициализация ---------- */
+window.addEventListener('scroll', () => {
+  const h = document.querySelector('.header');
+  if (h) h.classList.toggle('scrolled', window.scrollY > 10);
+}, { passive: true });
 
-/* ---- Модалка акций (promotions.html) ---- */
-const promotionsData = {
-  1: { title: 'Акция 1', image: 'images/promotion1.jpg', description: 'Описание акции 1. Замени на реальный текст.' },
-  2: { title: 'Акция 2', image: 'images/promotion2.jpg', description: 'Описание акции 2. Замени на реальный текст.' },
-  3: { title: 'Акция 3', image: 'images/promotion3.jpg', description: 'Описание акции 3. Замени на реальный текст.' },
-  4: { title: 'Акция 4', image: 'images/promotion4.jpg', description: 'Описание акции 4. Замени на реальный текст.' },
-  5: { title: 'Акция 5', image: 'images/promotion5.jpg', description: 'Описание акции 5. Замени на реальный текст.' }
-};
-function openModal(id) {
-  const modal = document.getElementById('promotionModal');
-  const data = promotionsData[id];
-  if (!modal || !data) return;
-  document.getElementById('modalTitle').textContent = data.title;
-  document.getElementById('modalImage').src = data.image;
-  document.getElementById('modalDescription').textContent = data.description;
-  modal.style.display = 'block';
-  document.body.style.overflow = 'hidden';
-}
-function closeModal() {
-  const modal = document.getElementById('promotionModal');
-  if (modal) modal.style.display = 'none';
-  document.body.style.overflow = 'auto';
-}
-document.addEventListener('click', e => {
-  if (e.target && e.target.id === 'promotionModal') closeModal();
+document.addEventListener('DOMContentLoaded', () => {
+  const navToggle = document.querySelector('.nav-toggle');
+  if (navToggle) {
+    document.body.classList.add('nav-enhanced');
+    navToggle.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+    document.querySelectorAll('.nav-list a').forEach(a =>
+      a.addEventListener('click', () => document.body.classList.remove('nav-open')));
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+  }
+  document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
+  renderHours();
+  renderStatus();
+  setInterval(renderStatus, 60000);
+  loadHomeMenu();
+  initChatSuggestions();
+  initGallery();
 });
+
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeModal(); closeChat(); document.body.classList.remove('nav-open'); }
+  if (e.key === 'Escape') { closeChat(); document.body.classList.remove('nav-open'); }
 });

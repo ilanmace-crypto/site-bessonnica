@@ -1,188 +1,124 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Это мы - BESSONNICA BAR</title>
-    <link rel="stylesheet" href="style.css?v=2">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Это мы — BESSONNICA BAR | Ошмяны</title>
+<meta name="description" content="Атмосфера рестобара BESSONNICA в Ошмянах: интерьер, вечера, коктейли и команда. Фотогалерея.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header class="header">
-        <div class="container">
-            <div class="header-content">
-                <div class="logo">
-                    <h1><a href="index.html">BESSONNICA BAR</a></h1>
-                </div>
-                
-                <nav class="nav">
-                    <ul class="nav-list">
-                        <li><a href="index.html">ГЛАВНАЯ</a></li>
-                        <li><a href="menu.html">МЕНЮ</a></li>
-                        <li><a href="drinks.html">НАПИТКИ</a></li>
-                        <li><a href="promotions.html">АКЦИИ</a></li>
-                        <li><a href="about.html" class="active">ЭТО МЫ</a></li>
-                        <li><a href="contacts.html">КОНТАКТЫ</a></li>
-                    </ul>
-                </nav>
-                
-                <div class="header-info">
-                    <button class="book-btn" onclick="openChat()">ЗАБРОНИРОВАТЬ</button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <main class="main">
-        <div class="hero">
-            <div class="hero-content">
-                <div class="brand-name">
-                    <span class="bracket bracket-left">[</span>
-                    <h2>ЭТО МЫ</h2>
-                    <span class="bracket bracket-right">]</span>
-                </div>
-                <p class="tagline">Наша атмосфера</p>
-                <p class="motto">МЕСТО, ГДЕ НОЧЬ НАЧИНАЕТСЯ</p>
-            </div>
-        </div>
-
-        <!-- Секция слайдера -->
-        <section class="about-section">
-            <div class="container">
-                <h2 class="section-title">ФОТОГАЛЕРЕЯ</h2>
-                <p class="menu-subtitle">Моменты из жизни нашего бара</p>
-                
-                <!-- Видео о баре -->
-                <div class="video-container">
-                    <video controls poster="images/about/video-poster.jpg">
-                        <source src="images/about/video1.mp4" type="video/mp4">
-                        Ваш браузер не поддерживает видео.
-                    </video>
-                </div>
-                
-                <div class="slider-container">
-                    <div class="slider">
-                        <div class="slide">
-                            <img src="images/about/photo2.jpg" alt="Фото 1">
-                        </div>
-                        <div class="slide">
-                            <img src="images/about/photo3.jpg" alt="Фото 2">
-                        </div>
-                        <div class="slide">
-                            <img src="images/about/photo4.jpg" alt="Фото 3">
-                        </div>
-                        <div class="slide">
-                            <img src="images/about/photo5.jpg" alt="Фото 4">
-                        </div>
-                        <div class="slide">
-                            <img src="images/about/photo6.jpg" alt="Фото 5">
-                        </div>
-                        <div class="slide">
-                            <img src="images/about/photo7.jpg" alt="Фото 6">
-                        </div>
-                        <div class="slide">
-                            <img src="images/about/photo8.jpg" alt="Фото 7">
-                        </div>
-                        <div class="slide">
-                            <img src="images/about/photo9.jpg" alt="Фото 8">
-                        </div>
-                        <div class="slide">
-                            <img src="images/about/photo10.jpg" alt="Фото 9">
-                        </div>
-                        <div class="slide">
-                            <img src="images/about/photo11.jpg" alt="Фото 10">
-                        </div>
-                        <div class="slide">
-                            <img src="images/about/photo12.jpg" alt="Фото 11">
-                        </div>
-                        <div class="slide">
-                            <img src="images/about/photo13.jpg" alt="Фото 12">
-                        </div>
-                    </div>
-                    
-                    <button class="slider-btn prev-btn" onclick="moveSlide(-1)">&#10094;</button>
-                    <button class="slider-btn next-btn" onclick="moveSlide(1)">&#10095;</button>
-                    
-                    <div class="slider-dots">
-                        <span class="dot" onclick="currentSlide(1)"></span>
-                        <span class="dot" onclick="currentSlide(2)"></span>
-                        <span class="dot" onclick="currentSlide(3)"></span>
-                        <span class="dot" onclick="currentSlide(4)"></span>
-                        <span class="dot" onclick="currentSlide(5)"></span>
-                        <span class="dot" onclick="currentSlide(6)"></span>
-                        <span class="dot" onclick="currentSlide(7)"></span>
-                        <span class="dot" onclick="currentSlide(8)"></span>
-                        <span class="dot" onclick="currentSlide(9)"></span>
-                        <span class="dot" onclick="currentSlide(10)"></span>
-                        <span class="dot" onclick="currentSlide(11)"></span>
-                        <span class="dot" onclick="currentSlide(12)"></span>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Чат-бот для бронирования -->
-    <div class="chatbot-container" id="chatbot" style="display: none;">
-        <div class="chatbot-header">
-            <h3>Бронирование столика</h3>
-            <button class="close-btn" onclick="closeChat()">×</button>
-        </div>
-        <div class="chatbot-messages" id="chatMessages">
-            <div class="message bot-message">
-                <p>Здравствуйте! Добро пожаловать в BESSONNICA BAR. Для бронирования столика, пожалуйста, укажите:</p>
-                <p>1. Ваше имя</p>
-                <p>2. Количество гостей</p>
-                <p>3. Дату и время</p>
-                <p>4. Телефон для связи</p>
-            </div>
-        </div>
-        <div class="chatbot-input">
-            <input type="text" id="userInput" placeholder="Введите ваше сообщение..." onkeypress="handleKeyPress(event)">
-            <button onclick="sendMessage()">Отправить</button>
-        </div>
+<header class="header">
+  <div class="container">
+    <div class="header-content">
+      <div class="logo"><h1><a href="index.html">BESSONNICA BAR</a></h1></div>
+      <nav class="nav">
+        <ul class="nav-list">
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="menu.html">Меню</a></li>
+          <li><a href="drinks.html">Напитки</a></li>
+          <li><a href="promotions.html">Акции</a></li>
+          <li><a href="about.html" class="active">Это мы</a></li>
+          <li><a href="contacts.html">Контакты</a></li>
+        </ul>
+      </nav>
+      <div class="header-info">
+        <button class="book-btn" onclick="openChat()">Забронировать</button>
+        <button class="nav-toggle" aria-label="Открыть меню"><span></span><span></span><span></span></button>
+      </div>
     </div>
+  </div>
+</header>
 
-    <!-- Кнопка чат-бота -->
-    <button class="chatbot-toggle" id="chatToggle" onclick="toggleChat()">💬</button>
+<main class="main">
+  <div class="page-head">
+    <div class="container">
+      <p class="eyebrow">Наша атмосфера</p>
+      <h2 class="section-title">Это мы</h2>
+      <p class="menu-subtitle">Моменты из жизни бара — нажми на фото, чтобы открыть крупно</p>
+    </div>
+  </div>
 
-    <script src="script.js?v=2"></script>
-    <script>
-        // Слайдер
-        let slideIndex = 1;
-        showSlides(slideIndex);
+  <section class="home-section" style="padding-top:20px">
+    <div class="container">
+      <div class="atmo-grid" style="margin-bottom:56px">
+        <div class="atmo-text reveal">
+          <h3 class="section-title left" style="font-size:30px">Ночь начинается здесь</h3>
+          <p>Цокольный этаж напротив Квартального озера, приглушённый свет, барная стойка и музыка, которая с каждым часом становится громче.</p>
+          <p>Днём — кофе и десерты, вечером — кухня и коктейли, ночью — танцпол и свои люди. Мы работаем до 04:00 по пятницам и субботам, потому что хорошая ночь не должна заканчиваться рано.</p>
+          <p><a class="btn btn-primary" href="promotions.html">Наши акции</a> <a class="btn btn-secondary" href="contacts.html">Как добраться</a></p>
+        </div>
+        <div class="atmo-photos reveal">
+          <img src="images/about/photo3.jpg" alt="Барная стойка BESSONNICA" loading="lazy">
+          <img src="images/about/photo5.jpg" alt="Вечер в баре" loading="lazy">
+          <img src="images/about/photo9.jpg" alt="Гости бара" loading="lazy">
+        </div>
+      </div>
 
-        function moveSlide(n) {
-            showSlides(slideIndex += n);
-        }
+      <h3 class="section-title reveal">Фотогалерея</h3>
+      <p class="menu-subtitle reveal">12 кадров из жизни BESSONNICA</p>
+      <div class="gallery-grid reveal" data-gallery>
+        <figure><img src="images/about/photo2.jpg" alt="Интерьер бара" loading="lazy"></figure>
+        <figure><img src="images/about/photo3.jpg" alt="Барная стойка" loading="lazy"></figure>
+        <figure><img src="images/about/photo4.jpg" alt="Вечер в BESSONNICA" loading="lazy"></figure>
+        <figure><img src="images/about/photo5.jpg" alt="Атмосфера бара" loading="lazy"></figure>
+        <figure><img src="images/about/photo6.jpg" alt="Коктейли" loading="lazy"></figure>
+        <figure><img src="images/about/photo7.jpg" alt="Зал бара" loading="lazy"></figure>
+        <figure><img src="images/about/photo8.jpg" alt="Гости и музыка" loading="lazy"></figure>
+        <figure><img src="images/about/photo9.jpg" alt="Вечеринка" loading="lazy"></figure>
+        <figure><img src="images/about/photo10.jpg" alt="Детали интерьера" loading="lazy"></figure>
+        <figure><img src="images/about/photo11.jpg" alt="Бар ночью" loading="lazy"></figure>
+        <figure><img src="images/about/photo12.jpg" alt="Настроение BESSONNICA" loading="lazy"></figure>
+        <figure><img src="images/about/photo13.jpg" alt="Финал вечера" loading="lazy"></figure>
+      </div>
+      <div class="section-cta reveal"><button class="btn btn-primary" onclick="openChat()">Забронировать столик</button></div>
+    </div>
+  </section>
+</main>
 
-        function currentSlide(n) {
-            showSlides(slideIndex = n);
-        }
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <h4>BESSONNICA BAR</h4>
+        <p>Место, где ночь начинается</p>
+        <p style="margin-top:12px"><span class="age">18+</span></p>
+      </div>
+      <div>
+        <h4>Разделы</h4>
+        <p><a href="menu.html">Меню</a> · <a href="drinks.html">Напитки</a></p>
+        <p><a href="promotions.html">Акции</a> · <a href="contacts.html">Контакты</a></p>
+      </div>
+      <div>
+        <h4>Контакты</h4>
+        <p>Ошмяны, ул. Строителей, 36</p>
+        <p data-phone></p>
+      </div>
+    </div>
+    <p class="footer-note">© <span data-year></span> BESSONNICA BAR. Чрезмерное употребление алкоголя вредит вашему здоровью.</p>
+  </div>
+</footer>
 
-        function showSlides(n) {
-            let i;
-            let slides = document.getElementsByClassName("slide");
-            let dots = document.getElementsByClassName("dot");
-            
-            if (n > slides.length) {slideIndex = 1}
-            if (n < 1) {slideIndex = slides.length}
-            
-            for (i = 0; i < slides.length; i++) {
-                slides[i].style.display = "none";
-            }
-            
-            for (i = 0; i < dots.length; i++) {
-                dots[i].className = dots[i].className.replace(" active", "");
-            }
-            
-            slides[slideIndex-1].style.display = "block";
-            dots[slideIndex-1].className += " active";
-        }
+<div class="chatbot-container" id="chatbot" style="display:none">
+  <div class="chatbot-header">
+    <h3>Бронирование столика</h3>
+    <button class="close-btn" onclick="closeChat()" aria-label="Закрыть">×</button>
+  </div>
+  <div class="chatbot-messages" id="chatMessages" aria-live="polite">
+    <div class="message bot-message">
+      <p>Привет! Это BESSONNICA BAR 🌙 Забронируем столик? Ответь на пару вопросов.</p>
+      <p>Как вас зовут?</p>
+    </div>
+  </div>
+  <div class="chatbot-input">
+    <input type="text" id="userInput" placeholder="Введите сообщение..." onkeypress="handleKeyPress(event)" aria-label="Сообщение">
+    <button onclick="sendMessage()">Отправить</button>
+  </div>
+</div>
+<button class="chatbot-toggle" id="chatToggle" onclick="toggleChat()" aria-label="Бронирование столика">💬</button>
 
-        // Автоматическое переключение слайдов
-        setInterval(() => {
-            moveSlide(1);
-        }, 4000);
-    </script>
+<script src="script.js"></script>
 </body>
 </html>
