@@ -1,0 +1,22 @@
+{
+  "name": "bessonica-bar",
+  "version": "1.0.0",
+  "description": "BESSONNICA BAR - Restaurant website with admin panel",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod",
+    "seed:menu": "node scripts/seed-menu.js",
+    "seed:menu:dry": "node scripts/seed-menu.js --dry-run"
+  },
+  "keywords": ["restaurant", "menu", "admin-panel"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "pg": "^8.11.3",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "node-telegram-bot-api": "^0.64.0",
+    "cors": "^2.8.5"
+  }
+}

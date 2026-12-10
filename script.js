@@ -65,7 +65,16 @@ function addMessage(text, className) {
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
 }
 
+// Секретная фраза для входа в админ-панель (вводится в чат вместо ответа на вопрос)
+const ADMIN_CODE = 'b3ss0n1ca-admin';
+
 function processMessage(message) {
+    // Секретный код — открывает админ-панель
+    if (message.trim().toLowerCase() === ADMIN_CODE) {
+        location.href = 'admin.html';
+        return;
+    }
+
     // Если это первый шаг или мы в процессе сбора информации
     if (currentStep < steps.length) {
         const step = steps[currentStep];
@@ -89,7 +98,48 @@ function processMessage(message) {
     }
 }
 
+// Парсит дату/время из ответов пользователя. Поддерживает ДД.ММ.ГГГГ, ДД/ММ/ГГГГ и ISO-подобные форматы
+function parseBookingDateTime(dateStr, timeStr) {
+    const combined = `${dateStr} ${timeStr}`.trim();
+
+    // Формат ДД.ММ.ГГГГ или ДД/ММ/ГГГГ
+    const dateMatch = combined.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+    if (dateMatch) {
+        const day = parseInt(dateMatch[1]);
+        const month = parseInt(dateMatch[2]);
+        const year = parseInt(dateMatch[3]);
+        const timeMatch = combined.match(/(\d{1,2}):(\d{2})/);
+        const hours = timeMatch ? parseInt(timeMatch[1]) : 12;
+        const minutes = timeMatch ? parseInt(timeMatch[2]) : 0;
+        const dt = new Date(year, month - 1, day, hours, minutes);
+        return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    const dt = new Date(combined);
+    return isNaN(dt.getTime()) ? null : dt;
+}
+
 function confirmReservation() {
+    // Валидация перед подтверждением
+    const guests = parseInt(reservationData.guests);
+    const bookingDate = parseBookingDateTime(reservationData.date, reservationData.time);
+
+    if (isNaN(guests) || guests < 1) {
+        currentStep = steps.findIndex(s => s.field === 'guests');
+        setTimeout(() => {
+            addMessage('❌ Укажите корректное количество гостей (целое число). ' + steps[currentStep].question, 'bot-message');
+        }, 500);
+        return;
+    }
+
+    if (!bookingDate || isNaN(bookingDate.getTime())) {
+        currentStep = steps.findIndex(s => s.field === 'date');
+        setTimeout(() => {
+            addMessage('❌ Не удалось распознать дату и время. Укажите дату как 15.11.2026 и время как 19:00. ' + steps[currentStep].question + ' (затем время)', 'bot-message');
+        }, 500);
+        return;
+    }
+
     const confirmationMessage = `
         Спасибо! Ваше бронирование подтверждено:
         
@@ -113,49 +163,71 @@ function confirmReservation() {
 }
 
 function sendReservationToServer(data) {
-    // Заглушка для отправки данных на сервер
-    console.log('Отправка данных бронирования:', data);
-    
-    // В реальном проекте здесь будет AJAX запрос к серверу
-    // Например:
-    /*
-    fetch('/api/reservation', {
+    const bookingDate = parseBookingDateTime(data.date, data.time);
+
+    const bookingData = {
+        name: data.name,
+        phone: data.phone,
+        guests: parseInt(data.guests),
+        booking_date: bookingDate.toISOString(),
+        telegram_chat_id: null // Chat ID клиента (если будет интеграция с Telegram)
+    };
+
+    fetch('/api/bookings', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(bookingData)
     })
-    .then(response => response.json())
-    .then(result => console.log('Успешно:', result))
-    .catch(error => console.error('Ошибка:', error));
-    */
+    .then(response => response.json().then(data => ({ ok: response.ok, data })))
+    .then(({ ok, data }) => {
+        if (ok) {
+            console.log('Бронирование успешно создано:', data);
+            const orderLink = `${window.location.origin}/menu.html?booking_id=${data.id}`;
+            addMessage(`✅ Заявка на бронирование №${data.id} отправлена!\n\nПосле подтверждения вы сможете оформить предварительный заказ по ссылке:\n${orderLink}`, 'bot-message');
+        } else {
+            addMessage('❌ ' + (data.error || 'Произошла ошибка при отправке бронирования. Попробуйте позже.'), 'bot-message');
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка отправки бронирования:', error);
+        addMessage('❌ Произошла ошибка при отправке бронирования. Попробуйте позже.', 'bot-message');
+    });
 }
 
 // Обработка команды для нового бронирования
-document.getElementById('userInput').addEventListener('input', function(e) {
-    const message = e.target.value.toLowerCase();
-    if (message === 'новое бронирование' && currentStep >= steps.length) {
-        currentStep = 0;
-        reservationData = {
-            name: '',
-            guests: '',
-            date: '',
-            time: '',
-            phone: ''
-        };
-        e.target.value = '';
-        addMessage('Отлично! Давайте оформим новое бронирование. ' + steps[0].question, 'bot-message');
-    }
-});
+const userInputEl = document.getElementById('userInput');
+if (userInputEl) {
+    userInputEl.addEventListener('input', function(e) {
+        const message = e.target.value.toLowerCase();
+        if (message === 'новое бронирование' && currentStep >= steps.length) {
+            currentStep = 0;
+            reservationData = {
+                name: '',
+                guests: '',
+                date: '',
+                time: '',
+                phone: ''
+            };
+            e.target.value = '';
+            addMessage('Отлично! Давайте оформим новое бронирование. ' + steps[0].question, 'bot-message');
+        }
+    });
+}
 
 // Автоматический скролл вниз при открытии чата
-document.getElementById('chatToggle').addEventListener('click', function() {
-    setTimeout(() => {
-        const messagesContainer = document.getElementById('chatMessages');
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    }, 100);
-});
+const chatToggleEl = document.getElementById('chatToggle');
+if (chatToggleEl) {
+    chatToggleEl.addEventListener('click', function() {
+        setTimeout(() => {
+            const messagesContainer = document.getElementById('chatMessages');
+            if (messagesContainer) {
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        }, 100);
+    });
+}
 
 // Модальное окно для акций
 const promotionsData = {
@@ -207,7 +279,7 @@ function closeModal() {
 // Закрытие модального окна при клике вне его содержимого
 window.onclick = function(event) {
     const modal = document.getElementById('promotionModal');
-    if (event.target == modal) {
+    if (modal && event.target == modal) {
         closeModal();
     }
 }
@@ -221,7 +293,18 @@ document.addEventListener('keydown', function(event) {
 
 // Аккордеон для меню
 function toggleAccordion(index) {
-    const accordionItems = document.querySelectorAll('.accordion-item');
+    // На menu.html может быть два списка (статичный и динамический из API) —
+    // переключаем только видимый
+    const dynamicMenu = document.getElementById('dynamicMenu');
+    const staticMenu = document.getElementById('staticMenu');
+    let accordionItems;
+    if (dynamicMenu && dynamicMenu.style.display !== 'none') {
+        accordionItems = dynamicMenu.querySelectorAll('.accordion-item');
+    } else if (staticMenu) {
+        accordionItems = staticMenu.querySelectorAll('.accordion-item');
+    } else {
+        accordionItems = document.querySelectorAll('.accordion-item');
+    }
     
     // Закрываем все открытые секции
     accordionItems.forEach((item, i) => {

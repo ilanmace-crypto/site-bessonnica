@@ -642,6 +642,20 @@ body {
     margin-bottom: 10px;
 }
 
+.menu-item-info .description {
+    font-size: 14px;
+    color: #999;
+    margin-bottom: 8px;
+    line-height: 1.4;
+    font-style: italic;
+}
+
+.menu-item-info .weight {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 8px;
+}
+
 .menu-item-info p {
     font-size: 16px;
     color: #ccc;
@@ -659,6 +673,23 @@ body {
     color: #ff3333;
     font-weight: bold;
     align-self: flex-start;
+}
+
+.add-to-cart-btn {
+    background: #ff3333;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.3s;
+    margin-top: 10px;
+}
+
+.add-to-cart-btn:hover {
+    background: #cc0000;
 }
 
 /* About Section */
@@ -1354,4 +1385,17 @@ body {
     .map-container h3 {
         font-size: 24px;
     }
+}
+/* Блокировка корзины до одобрения бронирования */
+#menuLockNotice {
+    text-align: center;
+    color: #ff3333;
+    font-size: 16px;
+    margin: -10px 0 20px;
+    min-height: 1.2em;
+}
+
+body.menu-locked .add-to-cart-btn,
+body.menu-locked #cartButton {
+    display: none !important;
 }

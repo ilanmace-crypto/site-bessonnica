@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель - BESSONNICA BAR</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <style>
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 120px 20px 40px;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .admin-tab {
+            padding: 12px 24px;
+            background: rgba(255, 51, 51, 0.1);
+            border: 1px solid #ff3333;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .admin-tab:hover,
+        .admin-tab.active {
+            background: #ff3333;
+        }
+
+        .admin-section {
+            display: none;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        .admin-card {
+            background: rgba(20, 20, 20, 0.9);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+
+        .admin-card h3 {
+            color: #ff3333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #444;
+            border-radius: 5px;
+            color: white;
+            font-size: 16px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ff3333;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #ff3333;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #cc0000;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .bookings-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .bookings-table th,
+        .bookings-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+
+        .bookings-table th {
+            color: #ff3333;
+            font-weight: 600;
+        }
+
+        .bookings-table tr:hover {
+            background: rgba(255, 51, 51, 0.05);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .status-approved {
+            background: #28a745;
+            color: white;
+        }
+
+        .status-rejected {
+            background: #dc3545;
+            color: white;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .menu-item-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #333;
+        }
+
+        .menu-item-card h4 {
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .menu-item-card .price {
+            color: #ff3333;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .menu-item-card .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .login-form {
+            max-width: 400px;
+            margin: 100px auto;
+            background: rgba(20, 20, 20, 0.9);
+            padding: 40px;
+            border-radius: 15px;
+            border: 1px solid #333;
+        }
+
+        .login-form h2 {
+            color: #ff3333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .image-upload {
+            margin-top: 10px;
+        }
+
+        .image-upload input[type="file"] {
+            display: none;
+        }
+
+        .image-upload label {
+            display: inline-block;
+            padding: 8px 16px;
+            background: rgba(255, 51, 51, 0.1);
+            border: 1px solid #ff3333;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .image-upload label:hover {
+            background: #ff3333;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff3333;
+        }
+
+        .category-header h3 {
+            color: #ff3333;
+            font-size: 28px;
+        }
+
+        .item-unavailable {
+            opacity: 0.5;
+        }
+
+        .badge-unavailable {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #6c757d;
+            color: white;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #141414;
+            border: 1px solid #333;
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-box h3 {
+            color: #ff3333;
+            margin-bottom: 20px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1><a href="index.html">BESSONNICA BAR</a></h1>
+                </div>
+                <nav class="nav">
+                    <ul class="nav-list">
+                        <li><a href="index.html">ГЛАВНАЯ</a></li>
+                        <li><a href="menu.html">МЕНЮ</a></li>
+                        <li><a href="admin.html" class="active">АДМИН</a></li>
+                    </ul>
+                </nav>
+                <div class="header-info">
+                    <button class="book-btn" onclick="logout()">ВЫХОД</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Форма входа -->
+        <div id="loginSection" class="login-form">
+            <h2>Вход в админ-панель</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Имя пользователя</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Войти</button>
+            </form>
+        </div>
+
+        <!-- Админ-панель -->
+        <div id="adminPanel" class="admin-container hidden">
+            <div class="admin-header">
+                <h2 class="section-title">Админ-панель</h2>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="admin-tab active" onclick="showTab('bookings', this)">Бронирования</button>
+                <button class="admin-tab" onclick="showTab('orders', this)">Заказы</button>
+                <button class="admin-tab" onclick="showTab('menu', this)">Меню</button>
+            </div>
+
+            <!-- Бронирования -->
+            <div id="bookingsTab" class="admin-section active">
+                <div class="admin-card">
+                    <h3>Бронирования</h3>
+                    <table class="bookings-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Имя</th>
+                                <th>Телефон</th>
+                                <th>Гостей</th>
+                                <th>Дата</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingsTableBody">
+                            <!-- Загружается через JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Заказы -->
+            <div id="ordersTab" class="admin-section">
+                <div class="admin-card">
+                    <h3>Заказы</h3>
+                    <table class="bookings-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Клиент</th>
+                                <th>Дата брони</th>
+                                <th>Состав</th>
+                                <th>Итого</th>
+                                <th>Создан</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                            <!-- Загружается через JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Меню -->
+            <div id="menuTab" class="admin-section">
+                <div class="admin-card">
+                    <h3>Добавить категорию</h3>
+                    <form onsubmit="addCategory(event)">
+                        <div class="form-group">
+                            <label>Название категории</label>
+                            <input type="text" id="categoryName" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Добавить категорию</button>
+                    </form>
+                </div>
+
+                <div id="menuContainer">
+                    <!-- Загружается через JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Модальное окно редактирования блюда -->
+    <div class="modal-overlay" id="editItemModal">
+        <div class="modal-box">
+            <h3>Редактировать блюдо</h3>
+            <form onsubmit="saveEditItem(event)">
+                <input type="hidden" id="editItemId">
+                <div class="form-group">
+                    <label>Категория</label>
+                    <select id="editItemCategory"></select>
+                </div>
+                <div class="form-group">
+                    <label>Название</label>
+                    <input type="text" id="editItemName" required>
+                </div>
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea id="editItemDescription"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Вес</label>
+                    <input type="text" id="editItemWeight">
+                </div>
+                <div class="form-group">
+                    <label>Цена (BYN)</label>
+                    <input type="number" step="0.01" id="editItemPrice" required>
+                </div>
+                <div class="form-group">
+                    <label>URL изображения</label>
+                    <input type="text" id="editItemImageUrl">
+                </div>
+                <div class="form-group">
+                    <label>Порядок (order_index)</label>
+                    <input type="number" id="editItemOrderIndex" value="0">
+                </div>
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="editItemAvailable" checked>
+                    <label for="editItemAvailable" style="margin: 0;">Доступно для заказа</label>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js?v=2"></script>
+    <script>
+        let authToken = localStorage.getItem('adminToken');
+        let menuData = [];
+
+        // Экранирование пользовательских данных перед вставкой в HTML
+        function esc(text) {
+            if (text === null || text === undefined) return '';
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+
+        // fetch с автоматической подстановкой токена и обработкой 401
+        function apiFetch(url, options = {}) {
+            options.headers = Object.assign(
+                { 'Content-Type': 'application/json' },
+                options.headers || {}
+            );
+            if (authToken) {
+                options.headers['Authorization'] = 'Bearer ' + authToken;
+            }
+            return fetch(url, options).then(response => {
+                if (response.status === 401) {
+                    alert('Сессия истекла. Войдите снова.');
+                    logout();
+                    throw new Error('Unauthorized');
+                }
+                return response.json();
+            });
+        }
+
+        // Проверка авторизации при загрузке
+        if (authToken) {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+            loadBookings();
+            loadOrders();
+            loadMenu();
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            fetch('/api/auth/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.token) {
+                    localStorage.setItem('adminToken', data.token);
+                    authToken = data.token;
+                    document.getElementById('loginSection').classList.add('hidden');
+                    document.getElementById('adminPanel').classList.remove('hidden');
+                    loadBookings();
+                    loadOrders();
+                    loadMenu();
+                } else {
+                    alert('Неверный логин или пароль');
+                }
+            })
+            .catch(error => {
+                console.error('Login error:', error);
+                alert('Ошибка входа');
+            });
+        }
+
+        function logout() {
+            localStorage.removeItem('adminToken');
+            authToken = null;
+            location.reload();
+        }
+
+        function showTab(tabName, btn) {
+            document.querySelectorAll('.admin-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.admin-section').forEach(section => section.classList.remove('active'));
+
+            btn.classList.add('active');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+        }
+
+        function loadBookings() {
+            apiFetch('/api/bookings')
+                .then(bookings => {
+                    const tbody = document.getElementById('bookingsTableBody');
+                    tbody.innerHTML = bookings.map(booking => `
+                        <tr>
+                            <td>${booking.id}</td>
+                            <td>${esc(booking.name)}</td>
+                            <td>${esc(booking.phone)}</td>
+                            <td>${booking.guests}</td>
+                            <td>${new Date(booking.booking_date).toLocaleString('ru-RU')}</td>
+                            <td><span class="status-badge status-${esc(booking.status)}">${esc(booking.status)}</span></td>
+                            <td>
+                                ${booking.status === 'pending' ? `
+                                    <button class="btn btn-success" onclick="updateBookingStatus(${booking.id}, 'approved')">Одобрить</button>
+                                    <button class="btn btn-danger" onclick="updateBookingStatus(${booking.id}, 'rejected')">Отклонить</button>
+                                ` : ''}
+                            </td>
+                        </tr>
+                    `).join('');
+                })
+                .catch(error => console.error('Error loading bookings:', error));
+        }
+
+        function updateBookingStatus(bookingId, status) {
+            apiFetch(`/api/bookings/${bookingId}`, {
+                method: 'PUT',
+                body: JSON.stringify({ status })
+            })
+            .then(() => {
+                loadBookings();
+            })
+            .catch(error => console.error('Error updating booking:', error));
+        }
+
+        function loadOrders() {
+            apiFetch('/api/orders')
+                .then(orders => {
+                    const tbody = document.getElementById('ordersTableBody');
+                    if (!orders.length) {
+                        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#888;">Заказов пока нет</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = orders.map(order => {
+                        const items = Array.isArray(order.items) ? order.items : [];
+                        const itemsText = items.map(i => `${esc(i.name)}${i.quantity > 1 ? ' x' + i.quantity : ''}`).join(', ');
+                        return `
+                        <tr>
+                            <td>${order.id}</td>
+                            <td>${esc(order.booking_name || '—')}<br><small>${esc(order.booking_phone || '')}</small></td>
+                            <td>${order.booking_date ? new Date(order.booking_date).toLocaleString('ru-RU') : '—'}</td>
+                            <td>${itemsText || '—'}</td>
+                            <td>${order.total_price} BYN</td>
+                            <td>${new Date(order.created_at).toLocaleString('ru-RU')}</td>
+                        </tr>
+                    `;
+                    }).join('');
+                })
+                .catch(error => console.error('Error loading orders:', error));
+        }
+
+        function loadMenu() {
+            apiFetch('/api/menu?all=1')
+                .then(menu => {
+                    menuData = menu;
+                    const container = document.getElementById('menuContainer');
+                    container.innerHTML = menu.map(category => `
+                        <div class="category-header">
+                            <h3>${esc(category.name)}</h3>
+                            <div>
+                                <button class="btn btn-secondary" onclick="renameCategory(${category.id})">Переименовать</button>
+                                <button class="btn btn-secondary" onclick="deleteCategory(${category.id})">Удалить категорию</button>
+                            </div>
+                        </div>
+                        <div class="menu-grid">
+                            ${category.items.map(item => `
+                                <div class="menu-item-card ${item.available ? '' : 'item-unavailable'}">
+                                    <h4>${esc(item.name)}${item.available ? '' : '<span class="badge-unavailable">скрыто</span>'}</h4>
+                                    ${item.image_url ? `<img src="${esc(item.image_url)}" alt="" style="width:100%; border-radius:8px; margin-bottom:10px;">` : ''}
+                                    <p>${esc(item.description || '')}</p>
+                                    <p>Вес: ${esc(item.weight || '-')}</p>
+                                    <div class="price">${item.price} BYN</div>
+                                    <div class="actions">
+                                        <button class="btn btn-secondary" onclick="editItem(${item.id})">Редактировать</button>
+                                        <button class="btn btn-secondary" onclick="toggleItemAvailability(${item.id})">${item.available ? 'Скрыть' : 'Показать'}</button>
+                                        <button class="btn btn-danger" onclick="deleteItem(${item.id})">Удалить</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="admin-card" style="margin-top: 20px;">
+                            <h4>Добавить блюдо в "${esc(category.name)}"</h4>
+                            <form onsubmit="addItem(event, ${category.id})">
+                                <div class="form-group">
+                                    <label>Название</label>
+                                    <input type="text" name="name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Описание</label>
+                                    <textarea name="description"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>Вес</label>
+                                    <input type="text" name="weight">
+                                </div>
+                                <div class="form-group">
+                                    <label>Цена (BYN)</label>
+                                    <input type="number" step="0.01" name="price" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>URL изображения</label>
+                                    <input type="text" name="image_url">
+                                </div>
+                                <div class="form-group checkbox-group">
+                                    <input type="checkbox" name="available" checked>
+                                    <label style="margin: 0;">Доступно для заказа</label>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Добавить блюдо</button>
+                            </form>
+                        </div>
+                    `).join('');
+                })
+                .catch(error => console.error('Error loading menu:', error));
+        }
+
+        function addCategory(event) {
+            event.preventDefault();
+            const name = document.getElementById('categoryName').value;
+
+            apiFetch('/api/menu', {
+                method: 'POST',
+                body: JSON.stringify({ name })
+            })
+            .then(() => {
+                document.getElementById('categoryName').value = '';
+                loadMenu();
+            })
+            .catch(error => console.error('Error adding category:', error));
+        }
+
+        function renameCategory(categoryId) {
+            const category = menuData.find(c => c.id === categoryId);
+            if (!category) return;
+            const name = prompt('Новое название категории:', category.name);
+            if (!name || name === category.name) return;
+
+            apiFetch(`/api/menu/${categoryId}`, {
+                method: 'PUT',
+                body: JSON.stringify({ name, order_index: category.order_index })
+            })
+            .then(() => loadMenu())
+            .catch(error => console.error('Error renaming category:', error));
+        }
+
+        function deleteCategory(categoryId) {
+            if (confirm('Удалить категорию и все блюда в ней?')) {
+                apiFetch(`/api/menu/${categoryId}`, {
+                    method: 'DELETE'
+                })
+                .then(() => loadMenu())
+                .catch(error => console.error('Error deleting category:', error));
+            }
+        }
+
+        function addItem(event, categoryId) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+
+            const item = {
+                category_id: categoryId,
+                name: formData.get('name'),
+                description: formData.get('description'),
+                weight: formData.get('weight'),
+                price: parseFloat(formData.get('price')),
+                image_url: formData.get('image_url'),
+                available: formData.get('available') === 'on',
+                order_index: 0
+            };
+
+            apiFetch('/api/menu/items', {
+                method: 'POST',
+                body: JSON.stringify(item)
+            })
+            .then(() => {
+                form.reset();
+                loadMenu();
+            })
+            .catch(error => console.error('Error adding item:', error));
+        }
+
+        function findItem(itemId) {
+            for (const category of menuData) {
+                const item = category.items.find(i => i.id === itemId);
+                if (item) return { item, category };
+            }
+            return null;
+        }
+
+        function editItem(itemId) {
+            const found = findItem(itemId);
+            if (!found) return;
+            const { item, category } = found;
+
+            document.getElementById('editItemId').value = item.id;
+            document.getElementById('editItemCategory').innerHTML = menuData.map(c =>
+                `<option value="${c.id}" ${c.id === category.id ? 'selected' : ''}>${esc(c.name)}</option>`
+            ).join('');
+            document.getElementById('editItemName').value = item.name || '';
+            document.getElementById('editItemDescription').value = item.description || '';
+            document.getElementById('editItemWeight').value = item.weight || '';
+            document.getElementById('editItemPrice').value = item.price;
+            document.getElementById('editItemImageUrl').value = item.image_url || '';
+            document.getElementById('editItemOrderIndex').value = item.order_index || 0;
+            document.getElementById('editItemAvailable').checked = !!item.available;
+
+            document.getElementById('editItemModal').classList.add('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editItemModal').classList.remove('active');
+        }
+
+        function saveEditItem(event) {
+            event.preventDefault();
+            const itemId = document.getElementById('editItemId').value;
+
+            const item = {
+                category_id: parseInt(document.getElementById('editItemCategory').value),
+                name: document.getElementById('editItemName').value,
+                description: document.getElementById('editItemDescription').value,
+                weight: document.getElementById('editItemWeight').value,
+                price: parseFloat(document.getElementById('editItemPrice').value),
+                image_url: document.getElementById('editItemImageUrl').value,
+                order_index: parseInt(document.getElementById('editItemOrderIndex').value) || 0,
+                available: document.getElementById('editItemAvailable').checked
+            };
+
+            apiFetch(`/api/menu/items/${itemId}`, {
+                method: 'PUT',
+                body: JSON.stringify(item)
+            })
+            .then(() => {
+                closeEditModal();
+                loadMenu();
+            })
+            .catch(error => console.error('Error updating item:', error));
+        }
+
+        function toggleItemAvailability(itemId) {
+            const found = findItem(itemId);
+            if (!found) return;
+            const { item, category } = found;
+
+            apiFetch(`/api/menu/items/${itemId}`, {
+                method: 'PUT',
+                body: JSON.stringify({
+                    category_id: category.id,
+                    name: item.name,
+                    description: item.description,
+                    weight: item.weight,
+                    price: item.price,
+                    image_url: item.image_url,
+                    order_index: item.order_index,
+                    available: !item.available
+                })
+            })
+            .then(() => loadMenu())
+            .catch(error => console.error('Error toggling item:', error));
+        }
+
+        function deleteItem(itemId) {
+            if (confirm('Удалить блюдо?')) {
+                apiFetch(`/api/menu/items/${itemId}`, {
+                    method: 'DELETE'
+                })
+                .then(() => loadMenu())
+                .catch(error => console.error('Error deleting item:', error));
+            }
+        }
+
+        // Закрытие модалки редактирования по клику вне её и по Escape
+        document.getElementById('editItemModal').addEventListener('click', function(event) {
+            if (event.target === this) closeEditModal();
+        });
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') closeEditModal();
+        });
+    </script>
+</body>
+</html>
