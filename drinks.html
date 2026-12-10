@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Барная карта — BESSONNICA BAR | Ошмяны</title>
-<meta name="description" content="Барная карта рестобара BESSONNICA: коктейли, виски, безалкогольные напитки. Цены в BYN. 18+">
+<meta name="description" content="Барная карта рестобара BESSONNICA: авторские и классические коктейли, вино, игристое, крепкое, пиво, кофе, лимонады. 18+">
 <meta name="theme-color" content="#0a0a0c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -37,7 +37,7 @@
     <div class="container">
       <p class="eyebrow">Барная карта · 18+</p>
       <h2 class="section-title">Напитки</h2>
-      <p class="menu-subtitle">Коктейли, крепкое и безалкогольное · цены в BYN</p>
+      <p class="menu-subtitle">Авторские коктейли, вино, крепкое, пиво и безалкогольное · цены в BYN</p>
     </div>
   </div>
 
@@ -109,68 +109,81 @@
 </div>
 <button class="chatbot-toggle" id="chatToggle" onclick="toggleChat()" aria-label="Бронирование столика">💬</button>
 
+<script src="menu-data.js"></script>
 <script src="script.js"></script>
 <script>
-const DRINKS = [
-  { name:'Коктейли', icon:'🍹', items:[
-    { name:'Мохито', description:'белый ром, лайм, мята, тростниковый сахар, содовая', price:'18.00' },
-    { name:'Маргарита', description:'текила, трипл-сек, лайм, солёный край', price:'20.00' },
-    { name:'Олд фешн', description:'бурбон, биттер, тростниковый сахар, апельсин', price:'22.00' },
-    { name:'Космополитен', description:'водка, трипл-сек, клюква, лайм', price:'19.00' }
-  ]},
-  { name:'Виски', icon:'🥃', items:[
-    { name:'Джек Дэниэлс', description:'Tennessee Whiskey, 50 мл', price:'15.00' },
-    { name:'Джеймесон', description:'Irish Whiskey, 50 мл', price:'14.00' },
-    { name:'Макаллан', description:'Single Malt Speyside, 50 мл', price:'25.00' }
-  ]},
-  { name:'Безалкогольные', icon:'🥤', items:[
-    { name:'Мятный лимонад', description:'мята, лайм, содовая, лёд', price:'8.00' },
-    { name:'Ягодный смузи', description:'сезонные ягоды, банан, йогурт', price:'10.00' },
-    { name:'Кофе', description:'эспрессо / американо / капучино', price:'6.00' }
-  ]}
-];
+const ICONS = {
+  'Авторские коктейли':'✨','Классические коктейли':'🍸','Белое вино':'🍷','Красное вино':'🍷',
+  'Игристое вино и шампанское':'🍾','Ликёр':'🥃','Абсент':'🌿','Коньяк':'🥃','Текила':'🌵','Ром':'🍹',
+  'Виски':'🥃','Водка':'🧊','Пиво бутылочное':'🍺','Пиво разливное':'🍺','Безалкогольные коктейли':'🍹',
+  'Безалкогольные напитки':'🥤','Кофе и чай':'☕','Лимонады':'🍋','Bubble tea':'🧋'
+};
+const BAR = MENU_DATA.filter(c => c.type === 'bar');
+const BAR_NAMES = new Set(BAR.map(c => c.name));
+let MENU = [], activeCat = 'all', query = '';
 
-let activeCat = 'all', query = '';
 const slug = s => 'cat-' + String(s).toLowerCase().replace(/[^a-zа-я0-9]+/gi, '-');
 const money = p => Number(p).toFixed(2).replace(/\.00$/, '') + ' BYN';
 
 function cardHTML(i, icon) {
-  return `<article class="dish-card">
-    <div class="dish-thumb">${icon}</div>
+  const photo = i.image_url ? `<img src="${esc(i.image_url)}" alt="${esc(i.name)}" loading="lazy" onerror="this.remove()">` : '';
+  const off = i.available === false;
+  return `<article class="dish-card${off ? ' dim' : ''}">
+    <div class="dish-thumb">${icon}${photo}</div>
     <div class="dish-body">
-      <h4>${esc(i.name)}</h4>
+      <h4>${esc(i.name)} ${off ? '<span class="dish-badge">стоп-лист</span>' : ''}</h4>
       ${i.description ? `<p class="dish-desc">${esc(i.description)}</p>` : ''}
-      <div class="dish-meta"><span class="dish-price">${money(i.price)}</span></div>
+      <div class="dish-meta">
+        ${i.weight ? `<span class="dish-weight">${esc(i.weight)}</span>` : ''}
+        <span class="dish-price">${money(i.price)}</span>
+      </div>
     </div>
   </article>`;
 }
+
 function render() {
   const q = query.trim().toLowerCase();
   let total = 0;
-  const html = DRINKS.filter(c => activeCat === 'all' || c.name === activeCat).map(c => {
-    const items = c.items.filter(i => !q || i.name.toLowerCase().includes(q) || (i.description || '').toLowerCase().includes(q));
+  const html = MENU.filter(c => activeCat === 'all' || c.name === activeCat).map(c => {
+    const items = (c.items || []).filter(i =>
+      !q || (i.name || '').toLowerCase().includes(q) || (i.description || '').toLowerCase().includes(q));
     if (!items.length) return '';
     total += items.length;
+    const icon = ICONS[c.name] || '🥃';
     return `<section class="cat-block" id="${slug(c.name)}">
-      <div class="cat-head"><h3>${c.icon} ${esc(c.name)}</h3><span class="rule"></span><span class="cnt">${items.length}</span></div>
-      <div class="dish-grid">${items.map(i => cardHTML(i, c.icon)).join('')}</div>
+      <div class="cat-head"><h3>${icon} ${esc(c.name)}</h3><span class="rule"></span><span class="cnt">${items.length}</span></div>
+      <div class="dish-grid">${items.map(i => cardHTML(i, icon)).join('')}</div>
     </section>`;
   }).join('');
-  document.getElementById('drinkRoot').innerHTML = html || '<div class="empty-state">Ничего не нашлось. Спроси у бармена — карта шире, чем сайт 😉</div>';
+  document.getElementById('drinkRoot').innerHTML = html ||
+    '<div class="empty-state">Ничего не нашлось. Спроси у бармена — карта шире, чем сайт 😉</div>';
   document.getElementById('drinkCount').textContent = total ? `Позиций: ${total}` : '';
 }
+
 function renderTabs() {
   const tabs = document.getElementById('catTabs');
-  const all = [{ name:'all', label:'Вся карта' }].concat(DRINKS.map(c => ({ name:c.name, label:c.icon + ' ' + c.name })));
-  tabs.innerHTML = all.map(t => `<button class="cat-tab${t.name === activeCat ? ' active' : ''}" data-cat="${esc(t.name)}">${esc(t.label)}</button>`).join('');
+  const all = [{ name: 'all', label: 'Вся карта' }].concat(MENU.map(c => ({ name: c.name, label: (ICONS[c.name] || '🥃') + ' ' + c.name })));
+  tabs.innerHTML = all.map(t =>
+    `<button class="cat-tab${t.name === activeCat ? ' active' : ''}" data-cat="${esc(t.name)}">${esc(t.label)}</button>`).join('');
   tabs.querySelectorAll('.cat-tab').forEach(b => b.addEventListener('click', () => {
     activeCat = b.dataset.cat; renderTabs(); render();
     const el = activeCat !== 'all' ? document.getElementById(slug(activeCat)) : null;
-    if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); else window.scrollTo({ top:0, behavior:'smooth' });
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
   }));
 }
+
+function boot(menu) {
+  MENU = (Array.isArray(menu) ? menu : []).filter(c => c && c.name && Array.isArray(c.items) && c.items.length);
+  renderTabs(); render();
+}
+
 document.getElementById('drinkSearch').addEventListener('input', e => { query = e.target.value; render(); });
-renderTabs(); render();
+
+fetch('/api/menu').then(r => r.json()).then(api => {
+  const fromApi = (Array.isArray(api) ? api : []).filter(c => BAR_NAMES.has(c.name));
+  boot(fromApi.length ? fromApi : BAR);
+}).catch(() => boot(BAR));
 </script>
 </body>
 </html>

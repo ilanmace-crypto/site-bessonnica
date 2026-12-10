@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Меню кухни — BESSONNICA BAR | Ошмяны</title>
-<meta name="description" content="Меню кухни рестобара BESSONNICA: закуски, салаты, горячее, паста, бургеры, римские пиццы, десерты. Цены в BYN.">
+<meta name="description" content="Меню кухни рестобара BESSONNICA: закуски, салаты, горячее, паста, бургеры, пиццы, десерты. Цены в BYN.">
 <meta name="theme-color" content="#0a0a0c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -109,74 +109,19 @@
 </div>
 <button class="chatbot-toggle" id="chatToggle" onclick="toggleChat()" aria-label="Бронирование столика">💬</button>
 
+<script src="menu-data.js"></script>
 <script src="script.js"></script>
 <script>
-const STATIC_MENU = [
-  { name:'Холодные закуски', items:[
-    { name:'Овощное плато', description:'свежий огурец, болгарский перец, томат, соус', weight:'200 г', price:'13.00', available:true },
-    { name:'Мясная нарезка с горчичным соусом и хлебом', description:'говядина, буженина, куриное филе, горчичный соус, тёмный хлеб', weight:'300 г', price:'17.00', available:true },
-    { name:'Сырное плато с маринованными оливками', description:'маринованная фета, камамбер, пармезан, сыр с голубой плесенью, оливки, мёд', weight:'210 г', price:'19.00', available:true },
-    { name:'Тартар из говядины с каперсами и пармезаном', description:'вырезка, маринованный огурец, красный лук, каперсы, горчица, ворчестер, желток, сладкий чили, чабатта, зелень', weight:'240 г', price:'23.00', available:true }
-  ]},
-  { name:'Салаты', items:[
-    { name:'Овощной салат с оливковой заправкой', description:'свежий огурец, томаты, маринованный лук, болгарский перец, бальзамическая заправка', weight:'230 г', price:'17.00', available:true },
-    { name:'Салат с копчёной говядиной и ореховой заправкой', description:'копчёная говядина, айсберг, черри, копчёный перец, пармезан, ореховая заправка', weight:'240 г', price:'23.00', available:true },
-    { name:'Салат с куриными стрипсами и чипсами из бекона под соусом цезарь', description:'айсберг, куриные стрипсы, черри, пармезан, соус цезарь, чипсы из бекона', weight:'230 г', price:'17.00', available:true },
-    { name:'Салат с креветками в панировке и соусом цезарь', description:'', weight:'230 г', price:'19.00', available:true },
-    { name:'Картофельный салат с рёберным мясом', description:'картофельные дольки, рёберное мясо, зелёный горошек, маринованный огурец, мёд-горчичная заправка, зелень', weight:'250 г', price:'18.00', available:true }
-  ]},
-  { name:'Горячие блюда', items:[
-    { name:'Стейк из свиной шеи с картофелем айдахо и сырным соусом', description:'жареная свиная шея, запечённый картофель с тёплым сырным соусом, маринованные огурцы и лук', weight:'400 г', price:'24.00', available:true },
-    { name:'Свиные рёбра в вишнёвой барбекю-глазури с картофелем фри и сырным соусом', description:'', weight:'500 г', price:'25.00', available:true },
-    { name:'Томлёные говяжьи щёчки с драниками', description:'щёчки томлёные 18 часов, демиглас с грибами, картофельные драники, маринованная капуста', weight:'400 г', price:'25.00', available:true },
-    { name:'Медальоны из куриного филе с картофельным пюре', description:'куриное филе в маринаде карри, оливковый соус с каперсами, пюре, хрустящий лук', weight:'380 г', price:'21.00', available:true },
-    { name:'Норвежская сёмга в лимонно-укропном сливочном соусе с овощами гриль', description:'', weight:'330 г', price:'34.00', available:true }
-  ]},
-  { name:'Паста', items:[
-    { name:'Паста с куриным филе и грибами', description:'феттучини, куриное филе, шампиньоны, сливочный соус, пармезан', weight:'300 г', price:'22.00', available:true },
-    { name:'Паста с креветками в соусе том-ям', description:'феттучини, аргентинские креветки, шампиньоны, черри, сливки, том-ям, пармезан', weight:'360 г', price:'23.00', available:true }
-  ]},
-  { name:'Горячие закуски', items:[
-    { name:'Крылышки в пикантной панировке в жгучем соусе', description:'', weight:'', price:'15.00', available:true },
-    { name:'Куриные стрипсы с картошкой фри', description:'', weight:'', price:'21.00', available:true },
-    { name:'Ржаные гренки под тёплым сырным соусом', description:'', weight:'', price:'8.00', available:true },
-    { name:'Креветки в хрустящей панировке с соусом том-ям', description:'', weight:'', price:'22.00', available:true },
-    { name:'Луковые кольца с соусом тар-тар', description:'', weight:'', price:'11.00', available:true },
-    { name:'Пивная тарелка №1', description:'', weight:'', price:'35.00', available:true }
-  ]},
-  { name:'Супы', items:[
-    { name:'Солянка со сметаной и чесночной булочкой', description:'', weight:'', price:'9.00', available:true }
-  ]},
-  { name:'Бургеры', items:[
-    { name:'Шефбургер с картошкой фри и соусом', description:'', weight:'', price:'24.00', available:true },
-    { name:'Бургер с рёберным мясом, картошкой фри и соусом', description:'', weight:'', price:'22.00', available:true },
-    { name:'Сырный чизбургер читос с картошкой фри и сырным соусом', description:'', weight:'', price:'25.00', available:true }
-  ]},
-  { name:'Римские пиццы', items:[
-    { name:'Цыплёнок пармиджано с луком фри', description:'', weight:'', price:'18.00', available:true },
-    { name:'Баварская', description:'', weight:'', price:'17.00', available:true },
-    { name:'Мясная', description:'', weight:'', price:'17.00', available:true },
-    { name:'Деревенская', description:'', weight:'', price:'18.00', available:true }
-  ]},
-  { name:'Десерты', items:[
-    { name:'Шоколадный фондан с вареньем и мороженым', description:'', weight:'', price:'12.00', available:true },
-    { name:'Медовик', description:'', weight:'', price:'10.00', available:true },
-    { name:'Чизкейк', description:'', weight:'', price:'10.00', available:true },
-    { name:'Мороженое', description:'', weight:'120 г', price:'5.00', available:true }
-  ]}
-];
-
-let MENU = [];
-let activeCat = 'all';
-let query = '';
+const FOOD = MENU_DATA.filter(c => c.type === 'food');
+const FOOD_NAMES = new Set(FOOD.map(c => c.name));
+let MENU = [], activeCat = 'all', query = '';
 
 const slug = s => 'cat-' + String(s).toLowerCase().replace(/[^a-zа-я0-9]+/gi, '-');
 const money = p => Number(p).toFixed(2).replace(/\.00$/, '') + ' BYN';
 
 function dishHTML(i) {
   const letter = (i.name || '?').trim().charAt(0).toUpperCase();
-  const photo = i.image_url
-    ? `<img src="${esc(i.image_url)}" alt="${esc(i.name)}" loading="lazy" onerror="this.remove()">` : '';
+  const photo = i.image_url ? `<img src="${esc(i.image_url)}" alt="${esc(i.name)}" loading="lazy" onerror="this.remove()">` : '';
   const off = i.available === false;
   return `<article class="dish-card${off ? ' dim' : ''}">
     <div class="dish-thumb">${esc(letter)}${photo}</div>
@@ -192,7 +137,6 @@ function dishHTML(i) {
 }
 
 function render() {
-  const root = document.getElementById('menuRoot');
   const q = query.trim().toLowerCase();
   const cats = MENU.filter(c => activeCat === 'all' || c.name === activeCat);
   let total = 0;
@@ -206,9 +150,9 @@ function render() {
       <div class="dish-grid">${items.map(dishHTML).join('')}</div>
     </section>`;
   }).join('');
-  root.innerHTML = html || '<div class="empty-state">Ничего не нашлось. Попробуй другой запрос или сбрось фильтр.</div>';
-  document.getElementById('menuCount').textContent =
-    total ? `Позиций: ${total}${q ? ` · поиск: «${query}»` : ''}` : '';
+  document.getElementById('menuRoot').innerHTML = html ||
+    '<div class="empty-state">Ничего не нашлось. Попробуй другой запрос или сбрось фильтр.</div>';
+  document.getElementById('menuCount').textContent = total ? `Позиций: ${total}${q ? ` · поиск: «${query}»` : ''}` : '';
 }
 
 function renderTabs() {
@@ -216,27 +160,26 @@ function renderTabs() {
   const all = [{ name: 'all', label: 'Всё меню' }].concat(MENU.map(c => ({ name: c.name, label: c.name })));
   tabs.innerHTML = all.map(t =>
     `<button class="cat-tab${t.name === activeCat ? ' active' : ''}" data-cat="${esc(t.name)}">${esc(t.label)}</button>`).join('');
-  tabs.querySelectorAll('.cat-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeCat = btn.dataset.cat;
-      renderTabs(); render();
-      if (activeCat !== 'all') {
-        const el = document.getElementById(slug(activeCat));
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  });
+  tabs.querySelectorAll('.cat-tab').forEach(btn => btn.addEventListener('click', () => {
+    activeCat = btn.dataset.cat;
+    renderTabs(); render();
+    const el = activeCat !== 'all' ? document.getElementById(slug(activeCat)) : null;
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
 }
 
 function boot(menu) {
-  MENU = (Array.isArray(menu) && menu.length ? menu : STATIC_MENU)
-    .filter(c => c && c.name && Array.isArray(c.items) && c.items.length);
+  MENU = (Array.isArray(menu) ? menu : []).filter(c => c && c.name && Array.isArray(c.items) && c.items.length);
   renderTabs(); render();
 }
 
 document.getElementById('menuSearch').addEventListener('input', e => { query = e.target.value; render(); });
 
-fetch('/api/menu').then(r => r.json()).then(boot).catch(() => boot(STATIC_MENU));
+fetch('/api/menu').then(r => r.json()).then(api => {
+  const fromApi = (Array.isArray(api) ? api : []).filter(c => FOOD_NAMES.has(c.name));
+  boot(fromApi.length ? fromApi : FOOD);
+}).catch(() => boot(FOOD));
 </script>
 </body>
 </html>
