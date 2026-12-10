@@ -1,7 +1,8 @@
 /* ===== BESSONNICA · загрузка фото блюд прямо в базу ===== */
 (function () {
   const MAX_SIDE = 1200;
-  const TARGET_BYTES = 160 * 1024;
+  const TARGET_BYTES = 160 * 1024;   // целевой размер после сжатия
+  const MAX_BYTES = 3 * 1024 * 1024; // жёсткий лимит — как на сервере
 
   const style = document.createElement('style');
   style.textContent = `
@@ -35,7 +36,7 @@
 
   async function compress(file) {
     const img = await loadImage(file);
-    let side = MAX_SIDE;
+    let side = MAX_SIDE, best = null;
     for (let pass = 0; pass < 6; pass++) {
       const scale = Math.min(1, side / Math.max(img.width, img.height));
       const canvas = document.createElement('canvas');
@@ -46,11 +47,15 @@
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       for (const q of [0.82, 0.72, 0.62, 0.52]) {
         const blob = await toBlob(canvas, q);
-        if (blob && blob.size <= TARGET_BYTES) return blob;
+        if (!blob) continue;
+        if (blob.size <= TARGET_BYTES) return blob;
+        if (!best || blob.size < best.size) best = blob;
       }
       side = Math.round(side * 0.78);
     }
-    throw new Error('Фото слишком тяжёлое даже после сжатия');
+    // до целевого размера не дожали — берём самый лёгкий вариант, если влезает в лимит
+    if (best && best.size <= MAX_BYTES) return best;
+    throw new Error('Фото больше 3 МБ даже после сжатия — выберите файл поменьше');
   }
 
   const toBase64 = blob => new Promise((resolve, reject) => {
@@ -89,7 +94,7 @@
       </div>
       <div class="photo-preview"><img alt="Превью фото блюда"></div>
       <p class="photo-status"></p>
-      <p class="photo-hint">JPG / PNG / WebP · можно перетащить файл прямо сюда.<br>Сжимается автоматически и сохраняется в базу сайта.</p>
+      <p class="photo-hint">JPG / PNG / WebP · до 3 МБ, можно перетащить файл прямо сюда.<br>Сжимается автоматически и сохраняется в базу сайта.</p>
     `;
     group.insertAdjacentElement('afterend', box);
 

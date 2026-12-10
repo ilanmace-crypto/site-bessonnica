@@ -4,7 +4,7 @@ const jwt = require('jsonwebtoken');
 const dbModule = require('../../lib/db');
 const db = typeof dbModule.query === 'function' ? dbModule : (dbModule.pool || dbModule.default || dbModule);
 
-const MAX_BYTES = 900 * 1024;
+const MAX_BYTES = 3 * 1024 * 1024;
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 
 function readAdmin(req) {
